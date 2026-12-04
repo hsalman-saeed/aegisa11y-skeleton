@@ -1,0 +1,11 @@
+{
+  "name": "@aegis/a11y-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared accessible foundation: constants, synthetic IDs, local draft storage and, later, accessible primitives and themes.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

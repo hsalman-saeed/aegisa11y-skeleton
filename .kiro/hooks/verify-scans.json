@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify safety scans",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "npm run scan"
+      },
+      "description": "Read-only: runs the repository safety scans when the agent finishes a turn. It never edits, commits or pushes files.",
+      "enabled": true
+    }
+  ]
+}

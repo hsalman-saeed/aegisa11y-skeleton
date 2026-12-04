@@ -1,0 +1,8 @@
+{
+  "name": "@aegis/advisor-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Server-side proxy for the AI fix advisor. Holds credentials and enforces limits. No credentials are stored in this repository.",
+  "license": "MIT"
+}

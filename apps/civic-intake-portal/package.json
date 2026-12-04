@@ -1,0 +1,11 @@
+{
+  "name": "@aegis/civic-intake-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Application 1: a deterministic civic service intake portal built on the shared accessible foundation.",
+  "license": "MIT",
+  "dependencies": {
+    "@aegis/a11y-core": "0.1.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@aegis/clinic-appointment-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Application 2: a deterministic, administrative clinic appointment portal built on the shared accessible foundation.",
+  "license": "MIT",
+  "dependencies": {
+    "@aegis/a11y-core": "0.1.0"
+  }
+}

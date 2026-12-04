@@ -1,0 +1,14 @@
+{
+  "name": "@aegis/drift-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic accessibility drift checks shared by the command line, editor hooks and the browser Workbench.",
+  "license": "MIT",
+  "exports": {
+    "./fixtures": "./fixtures/index.ts"
+  },
+  "dependencies": {
+    "@aegis/a11y-core": "0.1.0"
+  }
+}
