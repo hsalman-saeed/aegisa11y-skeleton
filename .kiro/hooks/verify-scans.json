@@ -2,13 +2,13 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Verify safety scans",
+      "name": "Verify scans",
       "trigger": "Stop",
       "action": {
         "type": "command",
-        "command": "npm run scan"
+        "command": "npm run drift && npm run scan"
       },
-      "description": "Read-only: runs the repository safety scans when the agent finishes a turn. It never edits, commits or pushes files.",
+      "description": "Read-only: runs the accessibility drift checks and the repository safety scans when the agent finishes a turn. It never edits, commits or pushes files.",
       "enabled": true
     }
   ]

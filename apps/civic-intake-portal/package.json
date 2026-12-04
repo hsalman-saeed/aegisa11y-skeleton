@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Application 1: a deterministic civic service intake portal built on the shared accessible foundation.",
   "license": "MIT",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@aegis/a11y-core": "0.1.0"
   }

@@ -1,0 +1,216 @@
+/*
+ * Clinic portal layout. Calm and soft: rounded corners, a right-hand
+ * summary panel and a time grid. Colours come only from theme properties.
+ */
+
+.clinic-lead {
+  font-size: 1.25rem;
+}
+
+.clinic-step {
+  margin-bottom: var(--aegis-space-1);
+  color: var(--aegis-text-muted);
+  font-weight: 700;
+}
+
+.clinic-cards {
+  display: grid;
+  gap: var(--aegis-space-4);
+  margin-bottom: var(--aegis-space-6);
+}
+
+@media (min-width: 600px) {
+  .clinic-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.clinic-card {
+  padding: var(--aegis-space-5);
+  border: 1px solid var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+  background: var(--aegis-surface);
+}
+
+.clinic-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--aegis-space-2) var(--aegis-space-5);
+  border-radius: var(--aegis-radius-button);
+  background: var(--aegis-primary);
+  color: var(--aegis-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.clinic-cta:hover {
+  text-decoration: underline;
+}
+
+.clinic-list {
+  padding-left: var(--aegis-space-5);
+}
+
+/* Split pane: content left, summary right from 900 px. */
+
+.clinic-split {
+  display: grid;
+  gap: var(--aegis-space-5);
+}
+
+@media (min-width: 900px) {
+  .clinic-split {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+}
+
+.clinic-summary {
+  padding: var(--aegis-space-4);
+  border: 1px solid var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+  background: var(--aegis-surface);
+}
+
+.clinic-summary h2 {
+  font-size: 1.25rem;
+}
+
+.clinic-summary__list {
+  margin: 0;
+}
+
+.clinic-summary__list > div {
+  padding: var(--aegis-space-2) 0;
+  border-bottom: 1px solid var(--aegis-text-muted);
+}
+
+.clinic-summary__list dt {
+  font-weight: 700;
+}
+
+.clinic-summary__list dd {
+  margin: 0;
+}
+
+.clinic-summary__hold {
+  margin-top: var(--aegis-space-3);
+  font-weight: 700;
+}
+
+/* Time grid */
+
+.clinic-grid {
+  margin-bottom: var(--aegis-space-4);
+}
+
+.clinic-grid__help {
+  color: var(--aegis-text-muted);
+}
+
+.clinic-grid__day-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--aegis-space-2);
+  margin-bottom: var(--aegis-space-3);
+}
+
+.clinic-grid__day {
+  margin: 0;
+  font-weight: 700;
+}
+
+.clinic-grid__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: var(--aegis-space-1);
+}
+
+.clinic-grid__table th {
+  text-align: left;
+  font-size: 0.875rem;
+  padding: var(--aegis-space-1);
+}
+
+.clinic-cell {
+  padding: 0;
+}
+
+/* The 2 px focus offset keeps the plum ring on the page background, never touching a teal cell. */
+.clinic-cell .aegis-button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--aegis-space-1);
+  border-radius: var(--aegis-radius-control);
+  font-weight: 400;
+}
+
+.clinic-cell__time {
+  font-weight: 700;
+}
+
+.clinic-cell__status {
+  font-size: 0.875rem;
+}
+
+.clinic-cell--mine .aegis-button {
+  background: var(--aegis-primary);
+  border-color: var(--aegis-primary);
+  border-width: 3px;
+  color: var(--aegis-on-primary);
+}
+
+.clinic-cell--taken .aegis-button,
+.clinic-cell--taken .aegis-button[aria-disabled="true"] {
+  border-style: dashed;
+  text-decoration: line-through;
+}
+
+.clinic-reschedule {
+  margin-top: var(--aegis-space-5);
+}
+
+.clinic-find {
+  max-width: var(--aegis-form-max);
+}
+
+/* Visit card */
+
+.clinic-visit-card {
+  max-width: var(--aegis-form-max);
+  padding: var(--aegis-space-5);
+  border: 2px solid var(--aegis-primary);
+  border-radius: var(--aegis-radius-card);
+  margin-bottom: var(--aegis-space-5);
+}
+
+.clinic-visit-card__ref {
+  font-size: 1.25rem;
+}
+
+.clinic-visit-card__ref strong {
+  font-family: var(--aegis-font-code);
+  letter-spacing: 0.06em;
+}
+
+@media print {
+  .clinic-split__side,
+  .clinic-step {
+    display: none !important;
+  }
+
+  .clinic-visit-card {
+    border: 2px solid currentColor;
+    max-width: none;
+    break-inside: avoid;
+  }
+
+  .clinic-visit-card .aegis-summary-list__row {
+    grid-template-columns: 12rem 1fr;
+  }
+}

@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Application 2: a deterministic, administrative clinic appointment portal built on the shared accessible foundation.",
   "license": "MIT",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@aegis/a11y-core": "0.1.0"
   }

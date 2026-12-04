@@ -155,6 +155,24 @@ export const createDraftStorage = (
   };
 };
 
+/**
+ * Returns the browser's local storage when it can be used, or null when it
+ * is blocked (private modes, disabled cookies). Callers pass the result to
+ * `createDraftStorage`, which then reports "unavailable" instead of throwing.
+ */
+export const browserStorage = (): StorageLike | null => {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage) return null;
+    const probe = "aegis.probe";
+    storage.setItem(probe, "1");
+    storage.removeItem(probe);
+    return storage;
+  } catch {
+    return null;
+  }
+};
+
 /** Removes every key that starts with the prefix. Returns how many were removed. */
 export const clearSurfaceData = (
   storage: StorageLike | null | undefined,

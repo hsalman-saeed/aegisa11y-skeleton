@@ -3,6 +3,7 @@
   "compilerOptions": {
     "paths": {
       "@aegis/a11y-core": ["./packages/a11y-core/src/index.ts"],
+      "@aegis/drift-engine": ["./packages/drift-engine/src/index.ts"],
       "@aegis/drift-engine/fixtures": ["./packages/drift-engine/fixtures/index.ts"]
     }
   },
@@ -11,7 +12,11 @@
     "packages/*/fixtures/**/*.ts",
     "apps/*/src/**/*.ts",
     "tools/*/src/**/*.ts",
-    "services/*/src/**/*.ts"
+    "services/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "apps/*/src/**/*.tsx",
+    "tools/*/src/**/*.tsx",
+    "types/**/*.d.ts"
   ],
   "exclude": ["node_modules", "**/dist", "docs"]
 }

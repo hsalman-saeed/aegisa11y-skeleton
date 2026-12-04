@@ -6,9 +6,14 @@
   "description": "Deterministic accessibility drift checks shared by the command line, editor hooks and the browser Workbench.",
   "license": "MIT",
   "exports": {
+    ".": "./src/index.ts",
     "./fixtures": "./fixtures/index.ts"
   },
+  "bin": {
+    "aegis-drift": "./bin/aegis-drift.mjs"
+  },
   "dependencies": {
-    "@aegis/a11y-core": "0.1.0"
+    "@aegis/a11y-core": "0.1.0",
+    "@babel/parser": "8.1.5"
   }
 }

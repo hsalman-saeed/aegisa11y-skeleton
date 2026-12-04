@@ -1,0 +1,166 @@
+/*
+ * Civic portal layout. Formal and square: borders only, no shadows.
+ * Colours come only from the shared theme custom properties.
+ */
+
+.civic-lead {
+  font-size: 1.25rem;
+}
+
+.civic-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--aegis-space-2) var(--aegis-space-5);
+  border: 2px solid var(--aegis-primary);
+  border-radius: var(--aegis-radius-button);
+  background: var(--aegis-primary);
+  color: var(--aegis-on-primary);
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.civic-start:hover {
+  text-decoration: underline;
+}
+
+.civic-step-count {
+  margin-bottom: var(--aegis-space-1);
+  color: var(--aegis-text-muted);
+  font-weight: 700;
+}
+
+.civic-aside-link {
+  margin-top: var(--aegis-space-6);
+}
+
+.civic-confirmation {
+  max-width: var(--aegis-form-max);
+  margin-bottom: var(--aegis-space-5);
+  padding: var(--aegis-space-5);
+  border: 4px solid var(--aegis-primary);
+  border-radius: var(--aegis-radius-card);
+  background: var(--aegis-primary);
+  color: var(--aegis-on-primary);
+  text-align: center;
+}
+
+.civic-confirmation :focus-visible {
+  outline-color: var(--aegis-header-focus);
+}
+
+.civic-confirmation__label {
+  margin: 0 auto;
+  font-size: 1.125rem;
+}
+
+.civic-confirmation__id {
+  margin: var(--aegis-space-2) auto 0;
+  font-family: var(--aegis-font-code);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Status board */
+
+.civic-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--aegis-space-4);
+  padding: var(--aegis-space-4);
+  margin-bottom: var(--aegis-space-4);
+  border: 1px solid var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+  background: var(--aegis-surface);
+}
+
+@media (min-width: 900px) {
+  .civic-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+.civic-filters .aegis-field {
+  margin-bottom: var(--aegis-space-4);
+}
+
+.civic-filters__actions {
+  margin-bottom: var(--aegis-space-4);
+}
+
+.civic-result-count {
+  font-weight: 700;
+}
+
+.civic-empty {
+  padding: var(--aegis-space-5);
+  border: 2px dashed var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+}
+
+.civic-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.civic-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.civic-table th,
+.civic-table td {
+  padding: var(--aegis-space-2) var(--aegis-space-3);
+  border-bottom: 1px solid var(--aegis-text-muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.civic-table thead th {
+  border-bottom-width: 3px;
+}
+
+.civic-table tbody tr:hover {
+  background: var(--aegis-row-hover);
+}
+
+.civic-report-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--aegis-space-3);
+}
+
+.civic-report-card {
+  padding: var(--aegis-space-3);
+  border: 1px solid var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+}
+
+.civic-report-card__title {
+  font-family: var(--aegis-font-code);
+  font-size: 1.125rem;
+  margin-bottom: var(--aegis-space-2);
+}
+
+.civic-report-card__fields {
+  margin: 0;
+}
+
+.civic-report-card__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 40%) 1fr;
+  gap: var(--aegis-space-2);
+}
+
+.civic-report-card__row dt {
+  font-weight: 700;
+}
+
+.civic-report-card__row dd {
+  margin: 0;
+}

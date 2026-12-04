@@ -20,11 +20,21 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:unit": "vitest run --no-file-parallelism",
     "scan": "node scripts/scan/run-all.mjs",
+    "drift": "node packages/drift-engine/bin/aegis-drift.mjs apps",
+    "build": "npm run build -w @aegis/civic-intake-portal && npm run build -w @aegis/clinic-appointment-portal",
     "check": "npm run typecheck && npm run test:unit && npm run scan"
   },
   "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "fast-check": "4.11.0",
+    "jsdom": "31.0.1",
     "typescript": "7.0.2",
+    "vite": "8.4.1",
     "vitest": "5.1.2",
     "zod": "4.6.7"
   }

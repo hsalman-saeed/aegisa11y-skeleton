@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Drift check on save",
+      "trigger": "PostFileSave",
+      "matcher": "^(apps|packages)/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "npm run drift"
+      },
+      "description": "Read-only: runs the deterministic accessibility drift checks over apps/ after an agent saves a TypeScript or CSS file in apps or packages. It never edits, commits or pushes files.",
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

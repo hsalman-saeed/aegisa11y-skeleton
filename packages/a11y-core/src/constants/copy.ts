@@ -43,6 +43,9 @@ export const DRAFT_RESTORED = "Your saved progress has been restored.";
 export const DRAFT_DISCARDED =
   "We could not restore your saved progress, so we started a new form.";
 export const DATA_CLEARED = "Your data on this device has been cleared.";
+export const RECORD_SAVED_ON_DEVICE = "Saved on this device only. Nothing was sent anywhere.";
+export const RECORD_NOT_SAVED =
+  "This could not be saved on this device, so write down the reference now. Nothing was sent anywhere.";
 
 export const draftKeptForDays = (): string =>
   `Saved drafts are kept on this device for ${DRAFT_EXPIRY_DAYS} days.`;
@@ -52,6 +55,8 @@ export const slotHeldNotice = (): string =>
 
 export const holdExpiredNotice = (): string =>
   "Your held time has expired. Please choose a time again.";
+
+export const SLOT_JUST_TAKEN = "That time was just taken. Please choose another time.";
 
 export const characterCounter = (used: number, max: number): string =>
   `${used.toLocaleString("en-US")} of ${max.toLocaleString("en-US")} characters`;
