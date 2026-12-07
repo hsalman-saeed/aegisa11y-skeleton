@@ -107,8 +107,17 @@ export class IframeSandbox implements Sandbox {
     pending.resolve(message);
   };
 
-  private async send(message: ParentMessage, kind: Pending["kind"]): Promise<ChildMessage | null> {
-    this.pending?.resolve(null);
+  private queue: Promise<unknown> = Promise.resolve();
+
+  /** One request at a time, so a capture can never cut short a render that is still running. */
+  private send(message: ParentMessage, kind: Pending["kind"]): Promise<ChildMessage | null> {
+    const next = this.queue.then(() => this.sendNow(message, kind));
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private async sendNow(message: ParentMessage, kind: Pending["kind"]): Promise<ChildMessage | null> {
+    if (!this.frame) return null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timedOut = new Promise<null>((resolve) => {
       timer = setTimeout(() => resolve(null), this.timeoutMs);

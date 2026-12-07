@@ -23,9 +23,11 @@
     "drift": "node packages/drift-engine/bin/aegis-drift.mjs apps",
     "build": "npm run build -w @aegis/civic-intake-portal && npm run build -w @aegis/clinic-appointment-portal && npm run build -w @aegis/a11y-workbench",
     "manifest": "node scripts/build/kiro-manifest.mjs",
+    "test:e2e": "node scripts/e2e/run.mjs",
     "check": "npm run typecheck && npm run test:unit && npm run scan"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.14",
     "@types/node": "24.19.4",

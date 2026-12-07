@@ -73,7 +73,8 @@ const loadComponent = (tsx: string): React.ComponentType => {
 };
 
 const summariseAxe = async (target: Element): Promise<AxeSummary> => {
-  const results = await axe.run(target, { runOnly: { type: "tag", values: AXE_TAGS } });
+  // preload: false stops axe-core fetching stylesheets, which the frame's policy blocks anyway.
+  const results = await axe.run(target, { runOnly: { type: "tag", values: AXE_TAGS }, preload: false });
   return {
     violations: results.violations.map((v) => ({ id: v.id, impact: v.impact ?? "unknown", help: v.help, nodes: v.nodes.length })),
     passes: results.passes.length,

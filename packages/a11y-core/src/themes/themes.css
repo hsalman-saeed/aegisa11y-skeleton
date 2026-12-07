@@ -394,6 +394,12 @@ html[data-reduced-motion="true"] *::after {
   color: var(--aegis-text-muted);
 }
 
+/* A link that stands on its own line, outside a sentence, gets a 24 px target. */
+.aegis-standalone-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .aegis-button-row {
   display: flex;
   flex-wrap: wrap;

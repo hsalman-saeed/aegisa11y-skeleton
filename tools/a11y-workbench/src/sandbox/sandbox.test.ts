@@ -75,6 +75,34 @@ describe("sandbox frame", () => {
   });
 });
 
+describe("sandbox request order", () => {
+  it("queues a capture behind a running render instead of cutting it short", async () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const sandbox = new IframeSandbox(container, "about:blank", 500);
+    const frame = container.querySelector("iframe") as HTMLIFrameElement;
+    const win = frame.contentWindow as Window;
+    const sent: { type: string; runId: string }[] = [];
+    win.postMessage = ((message: { type: string; runId: string }) => {
+      sent.push(message);
+    }) as Window["postMessage"];
+    const post = (data: unknown) => window.dispatchEvent(new MessageEvent("message", { data, source: win }));
+    post({ type: "ready" });
+    const rendering = sandbox.render("export const A = () => <p>x</p>;", "");
+    const capturing = sandbox.capture();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent.map((m) => m.type)).toEqual(["render"]);
+    const result = { type: "result", runId: sent[0]?.runId, axe: { violations: [], passes: 1, incomplete: 0 }, properties: { runs: 50, checked: 0, failures: [] }, renderError: null };
+    post(result);
+    expect((await rendering).kind).toBe("result");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sent.map((m) => m.type)).toEqual(["render", "capture"]);
+    post({ type: "capture", runId: sent[1]?.runId, error: "failed" });
+    expect(await capturing).toEqual({ kind: "failed" });
+    sandbox.destroy();
+  });
+});
+
 describe("capture checks", () => {
   it("accepts only a real PNG or JPEG of the stated type within the size limit", () => {
     const bytes = PNG.length;

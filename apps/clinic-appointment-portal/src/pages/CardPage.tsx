@@ -47,7 +47,7 @@ export function CardPage() {
           Book another appointment
         </Button>
       </div>
-      <p className="aegis-no-print">
+      <p className="aegis-no-print aegis-standalone-link">
         <Link to="/manage">Change or cancel this booking</Link>
       </p>
     </ClinicLayout>
