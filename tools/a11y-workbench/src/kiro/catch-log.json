@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "date": "2026-12-07",
+    "caught": "Manual checklist hint ids collided with the radio button ids, so labels pointed at the wrong elements. Found by the rendered-state tests before the code was committed.",
+    "kiroFeature": "Workbench spec task: automated accessibility checks for Workbench states",
+    "commitUrl": "https://github.com/hsalman-saeed/aegisa11y-skeleton/commit/126b170b9b7c1d719e7563b834f7dae3f95215f9"
+  },
+  {
+    "date": "2026-12-07",
+    "caught": "The \"Change or cancel this booking\" link on the clinic visit card was smaller than the 24 by 24 pixel target minimum. Only a real browser could measure it.",
+    "kiroFeature": "Accessibility steering rule on target size, checked by browser tests",
+    "commitUrl": "https://github.com/hsalman-saeed/aegisa11y-skeleton/commit/c15c220a8f676ec46efdcfa711839ffc66be1fb2"
+  },
+  {
+    "date": "2026-12-07",
+    "caught": "axe-core inside the sandbox tried to fetch a stylesheet, which the no-network policy blocked on every run.",
+    "kiroFeature": "Workbench steering rule: the sandbox frame has no network access",
+    "commitUrl": "https://github.com/hsalman-saeed/aegisa11y-skeleton/commit/c15c220a8f676ec46efdcfa711839ffc66be1fb2"
+  },
+  {
+    "date": "2026-12-07",
+    "caught": "A screenshot capture pressed during a render could cancel that render, so the checks reported that the preview could not render.",
+    "kiroFeature": "Agent self-review against the Workbench design spec",
+    "commitUrl": "https://github.com/hsalman-saeed/aegisa11y-skeleton/commit/c15c220a8f676ec46efdcfa711839ffc66be1fb2"
+  }
+]

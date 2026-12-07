@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, meetsMinimum, relativeLuminance, truncateRatio } from "./contrast";
 import {
@@ -111,5 +112,22 @@ describe("themes.css matches the token table", () => {
 
   it("never removes the focus outline", () => {
     expect(themesCss).not.toMatch(/outline:\s*(none|0)\b/);
+  });
+});
+
+describe("contrast properties over the real token pairs", () => {
+  const used = [...CONTRAST_PAIRS, ...SUPPLEMENTARY_PAIRS];
+  it("every pair the themes draw meets its minimum, and the ratio is symmetric and between 1 and 21", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...used), (pair) => {
+        const ratio = contrastRatio(pair.foreground, pair.background);
+        expect(ratio).toBeCloseTo(contrastRatio(pair.background, pair.foreground), 10);
+        expect(ratio).toBeGreaterThanOrEqual(1);
+        expect(ratio).toBeLessThanOrEqual(21);
+        expect(truncateRatio(ratio)).toBeLessThanOrEqual(ratio);
+        expect(meetsMinimum(pair.foreground, pair.background, pair.minimum)).toBe(true);
+      }),
+      { numRuns: 200, seed: 7741 },
+    );
   });
 });

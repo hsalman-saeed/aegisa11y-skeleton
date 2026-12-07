@@ -101,12 +101,13 @@ describe("Workbench navigation", () => {
     expect(titles.size).toBe(5);
   });
 
-  it("lists the real Kiro files and an empty, real-only Catch Log", () => {
+  it("lists the real Kiro files and only real Catch Log entries", () => {
     setup({ path: "/kiro" });
     expect(screen.getByText(".kiro/steering/workbench.md")).toBeTruthy();
     expect(screen.getByText(".kiro/hooks/verify-scans.json")).toBeTruthy();
-    expect(screen.getByText(/No entries yet/)).toBeTruthy();
-    expect(screen.queryByRole("table")).toBeNull();
+    const table = screen.getByRole("table", { name: /Problems Kiro caught/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
+    for (const link of within(table).getAllByRole("link")) expect(link.getAttribute("href")).toMatch(/^https:\/\/github\.com\/hsalman-saeed\/aegisa11y-skeleton\/commit\/[0-9a-f]{40}$/);
   });
 
   it("shows the automation ceiling and the MIT licence on About", () => {

@@ -84,13 +84,13 @@ test.describe("workbench navigation", () => {
     expect(titles.size).toBe(5);
   });
 
-  test("the Kiro page lists the real .kiro files and an empty Catch Log", async ({ page }) => {
+  test("the Kiro page lists the real .kiro files and the real Catch Log", async ({ page }) => {
     await page.goto("/kiro");
     for (const folder of ["steering", "hooks"]) {
       for (const file of readdirSync(`.kiro/${folder}`)) await expect(page.getByText(`.kiro/${folder}/${file}`, { exact: true })).toBeVisible();
     }
     for (const spec of readdirSync(".kiro/specs")) await expect(page.getByText(`.kiro/specs/${spec}/tasks.md`, { exact: true })).toBeVisible();
-    await expect(page.getByText(/No entries yet/)).toBeVisible();
+    await expect(page.getByRole("table", { name: /Problems Kiro caught/ }).getByRole("row")).toHaveCount(5);
   });
 
   test("the manual checklist has 18 items and keeps answers across a reload", async ({ page }) => {

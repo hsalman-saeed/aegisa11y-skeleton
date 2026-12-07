@@ -13,7 +13,7 @@
     {
       "path": ".kiro/specs/a11y-core/tasks.md",
       "kind": "spec",
-      "description": "Shared accessible foundation: tasks (3 of 8 tasks done)"
+      "description": "Shared accessible foundation: tasks (8 of 8 tasks done)"
     },
     {
       "path": ".kiro/specs/a11y-workbench/design.md",
@@ -58,7 +58,7 @@
     {
       "path": ".kiro/specs/civic-intake-portal/tasks.md",
       "kind": "spec",
-      "description": "Civic Service Intake Portal: tasks (1 of 6 tasks done)"
+      "description": "Civic Service Intake Portal: tasks (6 of 6 tasks done)"
     },
     {
       "path": ".kiro/specs/clinic-appointment-portal/design.md",
@@ -73,7 +73,7 @@
     {
       "path": ".kiro/specs/clinic-appointment-portal/tasks.md",
       "kind": "spec",
-      "description": "Outpatient Clinic Appointment Portal: tasks (1 of 7 tasks done)"
+      "description": "Outpatient Clinic Appointment Portal: tasks (7 of 7 tasks done)"
     },
     {
       "path": ".kiro/specs/drift-engine/design.md",
@@ -88,7 +88,7 @@
     {
       "path": ".kiro/specs/drift-engine/tasks.md",
       "kind": "spec",
-      "description": "Drift checks: tasks (1 of 6 tasks done)"
+      "description": "Drift checks: tasks (6 of 6 tasks done)"
     },
     {
       "path": ".kiro/steering/accessibility.md",
@@ -165,6 +165,10 @@
     {
       "path": "packages/a11y-core/src/ids/generator.test.ts",
       "description": "4 property-based checks with fast-check"
+    },
+    {
+      "path": "packages/a11y-core/src/themes/contrast.test.ts",
+      "description": "1 property-based check with fast-check"
     },
     {
       "path": "packages/drift-engine/src/properties.test.ts",
