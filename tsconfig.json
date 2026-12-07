@@ -3,6 +3,11 @@
   "compilerOptions": {
     "paths": {
       "@aegis/a11y-core": ["./packages/a11y-core/src/index.ts"],
+      "@aegis/a11y-core/limits": ["./packages/a11y-core/src/constants/limits.ts"],
+      "@aegis/advisor-proxy/contract": ["./services/advisor-proxy/src/contract.ts"],
+      "@aegis/advisor-proxy/secret-patterns": ["./services/advisor-proxy/src/secret-patterns.ts"],
+      "@aegis/advisor-proxy/image": ["./services/advisor-proxy/src/image.ts"],
+      "@aegis/advisor-proxy/reply": ["./services/advisor-proxy/src/reply.ts"],
       "@aegis/drift-engine": ["./packages/drift-engine/src/index.ts"],
       "@aegis/drift-engine/fixtures": ["./packages/drift-engine/fixtures/index.ts"]
     }

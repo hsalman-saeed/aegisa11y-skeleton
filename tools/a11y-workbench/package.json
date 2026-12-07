@@ -4,5 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Developer tool (not an application): runs the drift checks in the browser and hosts the guarded AI fix advisor.",
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "build:sandbox": "vite build -c vite.sandbox.config.ts",
+    "build": "npm run build:sandbox && vite build",
+    "dev": "npm run build:sandbox && vite"
+  },
+  "dependencies": {
+    "@aegis/a11y-core": "0.1.0",
+    "@aegis/advisor-proxy": "0.1.0",
+    "@aegis/drift-engine": "0.1.0",
+    "axe-core": "4.14.1",
+    "fast-check": "4.11.0",
+    "html-to-image": "1.11.13",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sucrase": "3.35.1"
+  }
 }

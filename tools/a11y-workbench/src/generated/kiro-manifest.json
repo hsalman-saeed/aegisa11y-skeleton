@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "path": ".kiro/specs/a11y-core/design.md",
+      "kind": "spec",
+      "description": "Shared accessible foundation: design"
+    },
+    {
+      "path": ".kiro/specs/a11y-core/requirements.md",
+      "kind": "spec",
+      "description": "Shared accessible foundation: requirements"
+    },
+    {
+      "path": ".kiro/specs/a11y-core/tasks.md",
+      "kind": "spec",
+      "description": "Shared accessible foundation: tasks (3 of 8 tasks done)"
+    },
+    {
+      "path": ".kiro/specs/a11y-workbench/design.md",
+      "kind": "spec",
+      "description": "Developer Workbench: design"
+    },
+    {
+      "path": ".kiro/specs/a11y-workbench/requirements.md",
+      "kind": "spec",
+      "description": "Developer Workbench: requirements"
+    },
+    {
+      "path": ".kiro/specs/a11y-workbench/tasks.md",
+      "kind": "spec",
+      "description": "Developer Workbench: tasks (6 of 6 tasks done)"
+    },
+    {
+      "path": ".kiro/specs/advisor-proxy/design.md",
+      "kind": "spec",
+      "description": "Advisor proxy: design"
+    },
+    {
+      "path": ".kiro/specs/advisor-proxy/requirements.md",
+      "kind": "spec",
+      "description": "Advisor proxy: requirements"
+    },
+    {
+      "path": ".kiro/specs/advisor-proxy/tasks.md",
+      "kind": "spec",
+      "description": "Advisor proxy: tasks (7 of 8 tasks done)"
+    },
+    {
+      "path": ".kiro/specs/civic-intake-portal/design.md",
+      "kind": "spec",
+      "description": "Civic Service Intake Portal: design"
+    },
+    {
+      "path": ".kiro/specs/civic-intake-portal/requirements.md",
+      "kind": "spec",
+      "description": "Civic Service Intake Portal: requirements"
+    },
+    {
+      "path": ".kiro/specs/civic-intake-portal/tasks.md",
+      "kind": "spec",
+      "description": "Civic Service Intake Portal: tasks (1 of 6 tasks done)"
+    },
+    {
+      "path": ".kiro/specs/clinic-appointment-portal/design.md",
+      "kind": "spec",
+      "description": "Outpatient Clinic Appointment Portal: design"
+    },
+    {
+      "path": ".kiro/specs/clinic-appointment-portal/requirements.md",
+      "kind": "spec",
+      "description": "Outpatient Clinic Appointment Portal: requirements"
+    },
+    {
+      "path": ".kiro/specs/clinic-appointment-portal/tasks.md",
+      "kind": "spec",
+      "description": "Outpatient Clinic Appointment Portal: tasks (1 of 7 tasks done)"
+    },
+    {
+      "path": ".kiro/specs/drift-engine/design.md",
+      "kind": "spec",
+      "description": "Drift checks: design"
+    },
+    {
+      "path": ".kiro/specs/drift-engine/requirements.md",
+      "kind": "spec",
+      "description": "Drift checks: requirements"
+    },
+    {
+      "path": ".kiro/specs/drift-engine/tasks.md",
+      "kind": "spec",
+      "description": "Drift checks: tasks (1 of 6 tasks done)"
+    },
+    {
+      "path": ".kiro/steering/accessibility.md",
+      "kind": "steering",
+      "inclusion": "always",
+      "description": "Accessibility rules"
+    },
+    {
+      "path": ".kiro/steering/portals.md",
+      "kind": "steering",
+      "inclusion": "fileMatch (apps/**)",
+      "description": "Portal rules"
+    },
+    {
+      "path": ".kiro/steering/product.md",
+      "kind": "steering",
+      "inclusion": "always",
+      "description": "Product"
+    },
+    {
+      "path": ".kiro/steering/proxy.md",
+      "kind": "steering",
+      "inclusion": "fileMatch (services/**)",
+      "description": "Advisor proxy rules"
+    },
+    {
+      "path": ".kiro/steering/structure.md",
+      "kind": "steering",
+      "inclusion": "always",
+      "description": "Structure"
+    },
+    {
+      "path": ".kiro/steering/tech.md",
+      "kind": "steering",
+      "inclusion": "always",
+      "description": "Technology"
+    },
+    {
+      "path": ".kiro/steering/workbench.md",
+      "kind": "steering",
+      "inclusion": "fileMatch (tools/**)",
+      "description": "Workbench rules"
+    },
+    {
+      "path": ".kiro/hooks/drift-on-save.json",
+      "kind": "hook",
+      "inclusion": "PostFileSave",
+      "description": "Drift check on save: Read-only: runs the deterministic accessibility drift checks over apps/ after an agent saves a TypeScript or CSS file in apps or packages. It never edits, commits or pushes files."
+    },
+    {
+      "path": ".kiro/hooks/verify-scans.json",
+      "kind": "hook",
+      "inclusion": "Stop",
+      "description": "Verify scans: Read-only: runs the accessibility drift checks and the repository safety scans when the agent finishes a turn. It never edits, commits or pushes files."
+    }
+  ],
+  "properties": [
+    {
+      "path": "apps/civic-intake-portal/src/fixtures/civic-routing.test.ts",
+      "description": "2 property-based checks with fast-check"
+    },
+    {
+      "path": "apps/civic-intake-portal/src/state/report-machine.test.ts",
+      "description": "6 property-based checks with fast-check"
+    },
+    {
+      "path": "apps/clinic-appointment-portal/src/state/booking-machine.test.ts",
+      "description": "4 property-based checks with fast-check"
+    },
+    {
+      "path": "packages/a11y-core/src/draft-storage/storage.test.ts",
+      "description": "1 property-based check with fast-check"
+    },
+    {
+      "path": "packages/a11y-core/src/ids/generator.test.ts",
+      "description": "4 property-based checks with fast-check"
+    },
+    {
+      "path": "packages/drift-engine/src/properties.test.ts",
+      "description": "2 property-based checks with fast-check"
+    },
+    {
+      "path": "services/advisor-proxy/src/layer3.test.ts",
+      "description": "1 property-based check with fast-check"
+    },
+    {
+      "path": "tools/a11y-workbench/src/checks/checks.test.ts",
+      "description": "1 property-based check with fast-check"
+    }
+  ]
+}

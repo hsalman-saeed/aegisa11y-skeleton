@@ -21,7 +21,8 @@
     "test:unit": "vitest run --no-file-parallelism",
     "scan": "node scripts/scan/run-all.mjs",
     "drift": "node packages/drift-engine/bin/aegis-drift.mjs apps",
-    "build": "npm run build -w @aegis/civic-intake-portal && npm run build -w @aegis/clinic-appointment-portal",
+    "build": "npm run build -w @aegis/civic-intake-portal && npm run build -w @aegis/clinic-appointment-portal && npm run build -w @aegis/a11y-workbench",
+    "manifest": "node scripts/build/kiro-manifest.mjs",
     "check": "npm run typecheck && npm run test:unit && npm run scan"
   },
   "devDependencies": {

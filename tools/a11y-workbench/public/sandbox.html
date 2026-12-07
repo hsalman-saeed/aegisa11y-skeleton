@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  Sandbox page for snippet previews. It loads in an iframe with
+  sandbox="allow-scripts" and no allow-same-origin, so it has an opaque
+  origin and cannot read the Workbench page, its cookies or its storage.
+  The policy below blocks every network connection, frame, form and base
+  change. __WORKBENCH_ORIGIN__ is replaced with the Workbench origin when
+  the page is served or built.
+-->
+<html lang="en-GB" data-theme="civic">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src __WORKBENCH_ORIGIN__ 'unsafe-eval'; style-src 'unsafe-inline' __WORKBENCH_ORIGIN__; img-src data: blob:; font-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sandboxed preview</title>
+    <link rel="stylesheet" href="/sandbox-runtime.css" />
+    <style id="snippet-css"></style>
+  </head>
+  <body>
+    <div id="preview"></div>
+    <script src="/sandbox-runtime.js"></script>
+  </body>
+</html>

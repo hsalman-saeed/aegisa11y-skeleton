@@ -1,7 +1,8 @@
 // Checks the built portals (run `npm run build` first). It reads each
 // apps/<portal>/dist/bundle-report.json written by the build and proves:
 //  - no portal chunk contains the drift engine, the parser, the sandbox
-//    transform, property-testing or test libraries;
+//    transform, the screenshot library, the request signer, Workbench or
+//    advisor proxy code, property-testing or test libraries;
 //  - the code that loads on first visit (the entry chunk and everything it
 //    imports statically) contains no axe-core and no developer-only module;
 //  - the developer layer exists only in a lazily loaded chunk.
@@ -12,6 +13,10 @@ const FORBIDDEN_ANYWHERE = [
   { label: "drift engine", test: (m) => m.includes("packages/drift-engine/") || m.includes("@aegis/drift-engine") },
   { label: "@babel parser", test: (m) => m.includes("node_modules/@babel/") },
   { label: "sucrase", test: (m) => m.includes("node_modules/sucrase/") },
+  { label: "screenshot library", test: (m) => m.includes("node_modules/html-to-image/") },
+  { label: "request signer", test: (m) => m.includes("node_modules/aws4fetch/") },
+  { label: "Workbench code", test: (m) => m.startsWith("tools/") || m.includes("@aegis/a11y-workbench") },
+  { label: "advisor proxy code", test: (m) => m.startsWith("services/") || m.includes("@aegis/advisor-proxy") },
   { label: "fast-check", test: (m) => m.includes("node_modules/fast-check/") },
   { label: "test library", test: (m) => /node_modules\/(@testing-library|vitest|@vitest|jsdom|zod)\//.test(m) },
 ];
