@@ -1,7 +1,6 @@
 import {
   AI_NOTICE,
   AUTOMATION_CEILING,
-  KIRO_CREDIT,
   NOT_LEGAL_ADVICE,
   NOVA_CREDIT,
   SYNTHETIC_DATA_BANNER,
@@ -30,7 +29,6 @@ export function AboutPage() {
       <p>{UNRESTRICTED_FEATURES_NOTE} No login is needed anywhere.</p>
       <h2>Credits and licence</h2>
       <ul className="wb-list">
-        <li>{KIRO_CREDIT}</li>
         <li>{NOVA_CREDIT}</li>
         <li>Released under the MIT licence. axe-core is used unmodified under the Mozilla Public License 2.0.</li>
         <li>The Aegis Guide figure is an original drawing made for this project.</li>

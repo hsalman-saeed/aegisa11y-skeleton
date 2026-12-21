@@ -12,7 +12,8 @@ import { Notice } from "../notice/Notice";
  * covers the focused element. The automated checks load on demand.
  */
 
-export interface KiroItem {
+/** One quality gate or portal rule, shown in the drawer's quality gates card. */
+export interface GateItem {
   name: string;
   description: string;
 }
@@ -22,8 +23,10 @@ export interface AuditDrawerProps {
   pageName: string;
   /** What this page demonstrates for accessibility, in plain words. */
   pageNotes: readonly string[];
-  kiroHooks: readonly KiroItem[];
-  kiroSteering: readonly KiroItem[];
+  /** Automated checks that guard this portal. */
+  qualityGates: readonly GateItem[];
+  /** Rules this portal follows. */
+  portalRules: readonly GateItem[];
 }
 
 interface AuditOutcome {
@@ -44,7 +47,7 @@ const runAxe = async (): Promise<AuditOutcome> => {
   };
 };
 
-export function AuditDrawer({ pageName, pageNotes, kiroHooks, kiroSteering }: AuditDrawerProps) {
+export function AuditDrawer({ pageName, pageNotes, qualityGates, portalRules }: AuditDrawerProps) {
   const [status, setStatus] = useState<AuditStatus>({ kind: "idle" });
   const announce = useAnnounce();
 
@@ -101,20 +104,20 @@ export function AuditDrawer({ pageName, pageNotes, kiroHooks, kiroSteering }: Au
     </ul>
   );
 
-  const kiroPanel = (
-    <section className="aegis-kiro-card" aria-labelledby="aegis-kiro-card-title">
-      <h3 id="aegis-kiro-card-title">Built with Kiro</h3>
-      <h4>Hooks</h4>
+  const gatesPanel = (
+    <section className="aegis-gates-card" aria-labelledby="aegis-gates-card-title">
+      <h3 id="aegis-gates-card-title">Quality gates</h3>
+      <h4>Automated checks</h4>
       <ul>
-        {kiroHooks.map((item) => (
+        {qualityGates.map((item) => (
           <li key={item.name}>
             <strong>{item.name}:</strong> {item.description}
           </li>
         ))}
       </ul>
-      <h4>Steering</h4>
+      <h4>Rules this portal follows</h4>
       <ul>
-        {kiroSteering.map((item) => (
+        {portalRules.map((item) => (
           <li key={item.name}>
             <strong>{item.name}:</strong> {item.description}
           </li>
@@ -136,7 +139,7 @@ export function AuditDrawer({ pageName, pageNotes, kiroHooks, kiroSteering }: Au
           { id: "page", label: "This page", content: notesPanel },
         ]}
       />
-      {kiroPanel}
+      {gatesPanel}
     </aside>
   );
 }

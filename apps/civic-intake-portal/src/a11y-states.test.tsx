@@ -244,7 +244,7 @@ describe("civic portal core states", () => {
     start("/status", storage);
     const drawer = await screen.findByRole("complementary", { name: "Developer view: Public status board" });
     expect(within(drawer).getByText(/Automated checks cover about 50–60% of accessibility requirements; manual testing is still needed\./)).toBeTruthy();
-    expect(within(drawer).getByRole("heading", { name: "Built with Kiro" })).toBeTruthy();
+    expect(within(drawer).getByRole("heading", { name: "Quality gates" })).toBeTruthy();
     expect(drawer.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     await expectNoAxeViolations();
   });

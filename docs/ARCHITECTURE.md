@@ -24,7 +24,7 @@ The two portals never import the drift engine, the Workbench, the proxy or any t
 
 ## Drift engine
 
-`analyze(inputs, options)` is pure: no file system, clock or network. The command line, the Kiro hooks and the Workbench call the same function with the same inputs, so the report is identical everywhere. Rules include raw form controls, copied core components, colour literals, inline focus overrides, deep imports into the foundation, missing labels and page titles, and network clients in portals.
+`analyze(inputs, options)` is pure: no file system, clock or network. The command line, CI pipelines and the Workbench call the same function with the same inputs, so the report is identical everywhere. Rules include raw form controls, copied core components, colour literals, inline focus overrides, deep imports into the foundation, missing labels and page titles, and network clients in portals.
 
 `checkRenderSafety(code)` decides on the syntax tree, before anything runs, whether a snippet may be rendered. It allows a small set of JSX, literals and calls, and refuses network APIs, storage, parent-window access, dynamic code, raw HTML, event handlers with function bodies, dangerous elements and any web or script address.
 
@@ -55,9 +55,9 @@ The nine reasons are `not_configured`, `unavailable`, `rate_limited`, `daily_cap
 
 The limiter sits behind one interface with three backends: a Durable Object (atomic, primary), Workers KV (fallback, with the shared cap counted per UTC hour because KV counters are eventually consistent) and an in-memory version for tests.
 
-## Kiro integration
+## Architecture page
 
-The `.kiro/` folder holds one spec per workspace, file-matched steering for portals, the Workbench and the proxy, and two read-only hooks. The Workbench's "How Kiro built this" page reads a manifest generated from those real files. See [KIRO_USAGE.md](KIRO_USAGE.md).
+The Workbench's Architecture page reads a manifest generated from the real repository files (`npm run manifest`): the six workspaces, every unit, property, rendered-state and browser test file, the drift rules and the safety scans. It also shows the verified engineering catch log: real defects caught by the verification gates, each linked to its fixing commit, with a unit test that checks every linked commit exists.
 
 ## Tests
 
@@ -66,4 +66,4 @@ The `.kiro/` folder holds one spec per workspace, file-matched steering for port
 | Unit and property | Vitest, fast-check | foundation, state machines, drift rules, render safety, proxy layers, Workbench checks |
 | Rendered states | Vitest with jsdom and axe-core | every core screen state of both portals and the Workbench |
 | Real browser | Playwright, Chromium | full flows, sandbox isolation, real capture, timing, no requests to other origins |
-| Safety scans | Node scripts | credentials, private identifiers, claims, clinical terms, dynamic code, `.kiro` tracking |
+| Safety scans | Node scripts | credentials, private identifiers, ignore rules, claims, clinical terms, endorsement wording, dynamic code, generic branding |

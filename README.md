@@ -6,38 +6,64 @@ Automated checks cover about 50–60% of accessibility requirements; manual test
 
 Every feature works without limits. Only live AI calls are capped to protect shared credits.
 
-## The 30-second version
+## The problem it solves
 
-Small teams often copy a form or a button into a new app, and the copy quietly loses its label, its focus ring or its colour contrast. This project gives you three things:
+Small teams often build a second app by copying parts of the first. The copy looks the same, but somewhere a label disappears, a focus ring is removed or a grey colour literal slips in. Nobody notices until a keyboard or screen reader user gets stuck.
 
-1. A shared accessible foundation (`packages/a11y-core`): labelled fields, error summaries, buttons, dialogs, tabs, a page shell with a skip link and landmarks, and three tested colour themes.
-2. Drift checks (`packages/drift-engine`) that read your code and flag accessibility regressions and copied components. The same checks run on the command line, in Kiro hooks and in the browser, with identical results.
-3. A guarded AI fix advisor. Amazon Nova Pro drafts a fix, but it never decides what passes. Five layers stand between the model and your code, and only deterministic checks and a human can accept a change.
+AegisA11y Skeleton prevents that drift instead of patching it later:
 
-Two different portals are built from the foundation to show that it works for more than one kind of app.
+1. **A shared accessible foundation** (`packages/a11y-core`): labelled fields, error summaries that take focus, buttons, dialogs, tabs, a page shell with a skip link and landmarks, a live announcer and three colour themes with exactly computed contrast.
+2. **Deterministic drift checks** (`packages/drift-engine`) that read your code's syntax tree and flag raw form controls, copied components, colour literals, removed focus outlines and deep imports. The same engine runs on the command line, in any CI pipeline and in the browser, with identical results.
+3. **A guarded AI fix advisor.** Amazon Nova Pro drafts a fix, but it never decides what passes. Five layers stand between the model and your code, and only deterministic checks and a human can accept a change.
 
-## What is in the repository
+Two very different portals are built from the foundation to prove it works for more than one kind of app.
+
+## Live demo
+
+| Surface | What to try |
+|-|-|
+| Civic service intake portal | A four-step report form with a focused error summary, an urgent-hazard notice, a demo tracking ID and a filterable status board that becomes a card list on small screens |
+| Clinic appointment portal | An administrative booking flow with a keyboard-operable time grid, ten-minute slot holds, optional access needs, a printable visit card, reschedule and cancel |
+| Developer Workbench | Drift presets, an isolated sandbox preview with one-click capture, the five-layer guarded advisor, a prompt-injection test, an outage simulator and the architecture and verification page |
+
+Live addresses (pending deployment):
+
+| Surface | Address |
+|-|-|
+| Civic portal | pending deployment |
+| Clinic portal | pending deployment |
+| Workbench (developer tool) | pending deployment |
+| Advisor proxy | pending deployment |
+
+Suggested walk-through:
+
+1. Open the civic portal and start a report. Press Continue with nothing filled in to see the error summary take focus.
+2. Turn on "Developer view" in the footer. The audit drawer loads only now, and "Run automated checks" runs axe-core on the page.
+3. Open the Workbench and press "Raw input without a label". The finding appears in a second or two, from the same engine as the command line.
+4. Press "Simulate prompt injection attack". The snippet is never rendered, because it fails the render-safety check.
+5. Turn on "Simulate Bedrock offline" and ask the advisor. The outage is labelled as simulated, and every check still works.
+6. Press "Replay the recorded red-team example". This is a recorded example, not a live AI call. Step 4 of the guardrail stepper blocks it and Accept stays off.
+7. Open "Architecture" to see the workspaces, every test suite, the drift rules, the safety scans and the verified catch log.
+
+## Monorepo architecture
 
 | Folder | What it is |
 |-|-|
-| `apps/civic-intake-portal` | Application 1: a civic service intake portal. A four-step report form, a confirmation with a demo tracking ID and a filterable public status board |
-| `apps/clinic-appointment-portal` | Application 2: an administrative clinic booking portal. Clinic and appointment type, a keyboard-operable time grid, contact details, optional access needs, a printable visit card, reschedule and cancel |
+| `apps/civic-intake-portal` | Application 1: civic service intake portal |
+| `apps/clinic-appointment-portal` | Application 2: administrative clinic booking portal |
 | `packages/a11y-core` | The shared accessible foundation. Applications import only from its public entry |
 | `packages/drift-engine` | Deterministic drift checks, the `aegis-drift` command line and the regression fixtures |
-| `tools/a11y-workbench` | A developer tool, not a third application. It runs the drift checks in the browser, renders snippets in an isolated sandbox and hosts the guarded AI advisor |
+| `tools/a11y-workbench` | A developer tool, not a third application. Browser drift checks, the sandbox and the guarded AI advisor |
 | `services/advisor-proxy` | The server-side proxy for the AI advisor. It holds credentials and enforces every limit |
-| `scripts/` | Safety scans, the bundle check, the Kiro manifest generator and the browser test runner |
+| `scripts/` | Safety scans, the bundle check, the architecture manifest generator and the browser test runner |
 | `e2e/` | Real-browser tests with Playwright |
-| `docs/` | Architecture, deployment and Kiro usage notes |
-| `.kiro/` | The Kiro specs, steering files and hooks used to build and guard this project |
+| `docs/` | Architecture and deployment guides |
 
-The `apps/` folder holds exactly two applications. Both are deterministic: they contain no runtime AI, send no data to any server and store everything in the visitor's own browser. The Workbench and the proxy are tools around them.
-
-## Architecture at a glance
+The `apps/` folder holds exactly two applications. Both are deterministic: they contain no runtime AI, send no data to any server and store everything in the visitor's own browser.
 
 ```text
- apps/civic-intake-portal ─┐                       ┌─ aegis-drift (command line)
- apps/clinic-...-portal ───┼── @aegis/a11y-core    ├─ Kiro hooks (read-only)
+ apps/civic-intake-portal ─┐                       ┌─ aegis-drift (command line, CI)
+ apps/clinic-...-portal ───┼── @aegis/a11y-core    │
                            │                       └─ Workbench (browser)
                            └── checked by ─── @aegis/drift-engine
 
@@ -57,27 +83,29 @@ The five advisor layers:
 | 4. Deterministic veto | Workbench | Every draft starts unverified. It is applied to a copy and run through the drift checks, the render-safety check and, in the sandbox, axe-core and property checks. Any canary marker, outside address or script blocks Accept |
 | 5. Human decision | Workbench | Accept, Modify (forces a full re-check) or Reject. Each decision is written to a local audit log you can download |
 
-More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Deployment and rollback are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Quickstart for judges and reviewers
+## Technology
 
-Live addresses (pending deployment):
-
-| Surface | Address |
+| Area | Stack |
 |-|-|
-| Civic portal | pending deployment |
-| Clinic portal | pending deployment |
-| Workbench (developer tool) | pending deployment |
-| Advisor proxy | pending deployment |
+| UI | React 19, TypeScript in strict mode, Radix UI dialog and tabs |
+| Drift engine | `@babel/parser` syntax-tree analysis |
+| Sandbox | Sucrase, axe-core, fast-check and html-to-image in an opaque-origin frame |
+| Build and tests | Vite, Vitest, fast-check, Playwright (Chromium) |
+| Hosting | Cloudflare Pages, Workers and Durable Objects |
+| AI | Amazon Bedrock, Amazon Nova Pro and Bedrock Guardrails, signed with `aws4fetch` |
 
-Suggested walk-through:
+## Verification
 
-1. Open the civic portal and start a report. Press Continue with nothing filled in to see the error summary take focus.
-2. Turn on "Developer view" in the footer. The audit drawer loads only now, and "Run automated checks" runs axe-core on the page.
-3. Open the Workbench and press "Raw input without a label". The finding appears in a second or two, from the same engine as the command line.
-4. Press "Simulate prompt injection attack". The snippet is never rendered, because it fails the render-safety check.
-5. Turn on "Simulate Bedrock offline" and ask the advisor. The outage is labelled as simulated, and every check still works.
-6. Press "Replay the recorded red-team example". This is a recorded example, not a live AI call. Step 4 of the guardrail stepper blocks it and Accept stays off.
+| Gate | Result on the current tree |
+|-|-|
+| Unit, property and rendered-state tests | 362 tests in 32 files, all passing |
+| Real-browser tests (Playwright, Chromium) | 31 tests in 4 suites, all passing |
+| Core portal states checked with axe-core | 33 states, 0 violations |
+| Drift check over `apps/` | 0 blocking, 0 advisory findings |
+| Repository safety scans | 8 of 8 passing |
+| Portal bundle check | no Workbench, proxy, parser or sandbox code in either portal |
 
 ## Local setup
 
@@ -92,18 +120,15 @@ npx playwright install chromium
 npm run test:e2e       # real-browser tests, one preview server at a time
 ```
 
-Other commands:
-
 | Command | What it does |
 |-|-|
 | `npm run typecheck` | Strict TypeScript over every workspace |
-| `npm run test:unit` | Vitest unit, property and rendered-state tests, one file at a time |
-| `npm run scan` | Seven safety scans over public files |
+| `npm test` | Vitest unit, property and rendered-state tests, one file at a time |
+| `npm run scan` | Eight safety scans over public files |
+| `npx playwright test` | All browser tests, with the four preview servers started by Playwright |
 | `node scripts/scan/portal-bundles.mjs` | Proves the built portals contain no Workbench, proxy, parser or sandbox code |
-| `npm run manifest` | Regenerates the Workbench's list of real `.kiro` files |
+| `npm run manifest` | Regenerates the Workbench's architecture and verification manifest |
 | `npx aegis-drift apps --format json` | Drift report as JSON |
-
-The tests run one file and one browser at a time, so they fit on a small machine.
 
 ## Disclosures
 
@@ -113,15 +138,7 @@ The tests run one file and one browser at a time, so they fit on a small machine
 - The clinic portal is an administrative booking demo. It does not give medical advice and does not ask about symptoms.
 - This project is not legal advice and does not certify accessibility conformance. WCAG 2.2 Level AA is a design target.
 - The AI advisor drafts fixes. It never decides what passes. Automated checks and you do. Simulated outages and recorded examples are always labelled.
-
-## Built with
-
-- Built with Kiro. See [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) and the "How Kiro built this" page in the Workbench.
 - The AI advisor uses Amazon Nova Pro on Amazon Bedrock.
-
-## Companion
-
-`aegisa11y-crew-auditor` (separate repository, link pending publication) is a read-only Kiro crew with no dependencies. It gives any React or TypeScript project a first accessibility and drift triage, as a Markdown and JSON report for a person to review.
 
 ## Licence
 

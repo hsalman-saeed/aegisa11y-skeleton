@@ -11,23 +11,17 @@
  * machine.
  *
  *   node scripts/e2e/run.mjs [civic] [clinic] [workbench] [workbench-default]
+ *
+ * `npx playwright test` also works: playwright.config.ts then starts all
+ * four preview servers itself.
  */
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { SUITES, prepareWorkbench, startPreview } from "./serve.mjs";
 
-export const E2E_ADVISOR_URL = "https://advisor.e2e.invalid";
-
-const VITE = path.resolve("node_modules/vite/bin/vite.js");
 const PLAYWRIGHT = path.resolve("node_modules/@playwright/test/cli.js");
-
-const SUITES = {
-  civic: { dir: "apps/civic-intake-portal", port: 4174, outDir: "dist" },
-  clinic: { dir: "apps/clinic-appointment-portal", port: 4176, outDir: "dist" },
-  workbench: { dir: "tools/a11y-workbench", port: 4173, outDir: "dist-e2e", prepare: "e2e-build" },
-  "workbench-default": { dir: "tools/a11y-workbench", port: 4173, outDir: "dist" },
-};
 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 const order = wanted.length > 0 ? wanted : Object.keys(SUITES);
@@ -70,28 +64,15 @@ let failed = false;
 for (const name of order) {
   const suite = SUITES[name];
   const cwd = path.resolve(suite.dir);
-  if (suite.prepare === "e2e-build") {
-    if (!existsSync(path.join(cwd, "public", "sandbox-runtime.js"))) {
-      console.error("The sandbox runtime is missing. Run npm run build first.");
-      process.exit(2);
-    }
-    rmSync(path.join(cwd, suite.outDir), { recursive: true, force: true });
-    const build = spawnSync(process.execPath, [VITE, "build", "--outDir", suite.outDir, "--logLevel", "warn"], {
-      cwd,
-      stdio: "inherit",
-      env: { ...process.env, VITE_ADVISOR_URL: E2E_ADVISOR_URL },
-    });
-    if (build.status !== 0) process.exit(build.status ?? 1);
+  if (suite.prepare) {
+    if (!prepareWorkbench(cwd, suite.outDir)) process.exit(2);
   } else if (!existsSync(path.join(cwd, suite.outDir, "index.html"))) {
     console.error(`${suite.dir}/${suite.outDir} is missing. Run npm run build first.`);
     process.exit(2);
   }
 
   console.log(`\n== ${name}: vite preview on port ${suite.port} (${suite.outDir})`);
-  const server = spawn(process.execPath, [VITE, "preview", "--port", String(suite.port), "--strictPort", "--outDir", suite.outDir], {
-    cwd,
-    stdio: ["ignore", "ignore", "inherit"],
-  });
+  const server = startPreview(name);
   try {
     await waitFor(`http://localhost:${suite.port}/`);
     const run = spawnSync(process.execPath, [PLAYWRIGHT, "test", `--project=${name}`, "--workers=1"], {

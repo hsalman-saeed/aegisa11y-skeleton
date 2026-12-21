@@ -1,0 +1,234 @@
+{
+  "workspaces": [
+    {
+      "path": "apps/civic-intake-portal",
+      "name": "@aegis/civic-intake-portal",
+      "description": "Application 1: a deterministic civic service intake portal built on the shared accessible foundation."
+    },
+    {
+      "path": "apps/clinic-appointment-portal",
+      "name": "@aegis/clinic-appointment-portal",
+      "description": "Application 2: a deterministic, administrative clinic appointment portal built on the shared accessible foundation."
+    },
+    {
+      "path": "packages/a11y-core",
+      "name": "@aegis/a11y-core",
+      "description": "Shared accessible foundation: constants, synthetic IDs, local draft storage and, later, accessible primitives and themes."
+    },
+    {
+      "path": "packages/drift-engine",
+      "name": "@aegis/drift-engine",
+      "description": "Deterministic accessibility drift checks shared by the command line, editor hooks and the browser Workbench."
+    },
+    {
+      "path": "services/advisor-proxy",
+      "name": "@aegis/advisor-proxy",
+      "description": "Server-side proxy for the AI fix advisor. Holds credentials and enforces limits. No credentials are stored in this repository."
+    },
+    {
+      "path": "tools/a11y-workbench",
+      "name": "@aegis/a11y-workbench",
+      "description": "Developer tool (not an application): runs the drift checks in the browser and hosts the guarded AI fix advisor."
+    }
+  ],
+  "suites": [
+    {
+      "path": "apps/civic-intake-portal/src/a11y-states.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "apps/civic-intake-portal/src/fixtures/civic-routing.test.ts",
+      "kind": "property",
+      "properties": 2
+    },
+    {
+      "path": "apps/civic-intake-portal/src/state/report-machine.test.ts",
+      "kind": "property",
+      "properties": 6
+    },
+    {
+      "path": "apps/clinic-appointment-portal/src/a11y-states.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "apps/clinic-appointment-portal/src/fixtures/clinic-fixtures.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "apps/clinic-appointment-portal/src/state/booking-machine.test.ts",
+      "kind": "property",
+      "properties": 4
+    },
+    {
+      "path": "packages/a11y-core/src/announcer/LiveAnnouncer.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/button/Button.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/dialog/ConfirmDialog.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/draft-storage/storage.test.ts",
+      "kind": "property",
+      "properties": 1
+    },
+    {
+      "path": "packages/a11y-core/src/error-summary/ErrorSummary.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/fields/fields.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/ids/generator.test.ts",
+      "kind": "property",
+      "properties": 4
+    },
+    {
+      "path": "packages/a11y-core/src/shell/PageShell.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "packages/a11y-core/src/themes/contrast.test.ts",
+      "kind": "property",
+      "properties": 1
+    },
+    {
+      "path": "packages/drift-engine/fixtures/fixtures.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "packages/drift-engine/src/analyze.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "packages/drift-engine/src/cli.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "packages/drift-engine/src/core-signatures.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "packages/drift-engine/src/properties.test.ts",
+      "kind": "property",
+      "properties": 2
+    },
+    {
+      "path": "packages/drift-engine/src/render-safety.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "scripts/build/architecture-manifest.test.mjs",
+      "kind": "unit"
+    },
+    {
+      "path": "services/advisor-proxy/src/bedrock.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "services/advisor-proxy/src/handler.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "services/advisor-proxy/src/layer3.test.ts",
+      "kind": "property",
+      "properties": 1
+    },
+    {
+      "path": "services/advisor-proxy/src/limiter.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "tools/a11y-workbench/src/advisor/advisor.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "tools/a11y-workbench/src/catch-log/catch-log.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "tools/a11y-workbench/src/checks/checks.test.ts",
+      "kind": "property",
+      "properties": 1
+    },
+    {
+      "path": "tools/a11y-workbench/src/sandbox/frame-runtime.test.ts",
+      "kind": "rendered"
+    },
+    {
+      "path": "tools/a11y-workbench/src/sandbox/sandbox.test.ts",
+      "kind": "rendered"
+    },
+    {
+      "path": "tools/a11y-workbench/src/workbench.test.tsx",
+      "kind": "rendered"
+    },
+    {
+      "path": "e2e/civic.spec.ts",
+      "kind": "e2e"
+    },
+    {
+      "path": "e2e/clinic.spec.ts",
+      "kind": "e2e"
+    },
+    {
+      "path": "e2e/workbench-default.spec.ts",
+      "kind": "e2e"
+    },
+    {
+      "path": "e2e/workbench.spec.ts",
+      "kind": "e2e"
+    }
+  ],
+  "driftRules": [
+    "raw-form-control",
+    "copied-core-component",
+    "color-literal",
+    "inline-focus-override",
+    "core-deep-import",
+    "missing-label-prop",
+    "missing-page-title",
+    "portal-model-call",
+    "parse-error"
+  ],
+  "scans": [
+    {
+      "label": "Internal ids",
+      "path": "scripts/scan/internal-ids.mjs"
+    },
+    {
+      "label": "Secrets",
+      "path": "scripts/scan/secrets.mjs"
+    },
+    {
+      "label": "Ignore rules",
+      "path": "scripts/scan/ignore-rules.mjs"
+    },
+    {
+      "label": "Guarantee wording",
+      "path": "scripts/scan/guarantee-wording.mjs"
+    },
+    {
+      "label": "Clinical terms",
+      "path": "scripts/scan/clinical-terms.mjs"
+    },
+    {
+      "label": "Endorsement wording",
+      "path": "scripts/scan/endorsement-wording.mjs"
+    },
+    {
+      "label": "Dynamic execution",
+      "path": "scripts/scan/dynamic-exec.mjs"
+    },
+    {
+      "label": "Generic branding",
+      "path": "scripts/scan/generic-branding.mjs"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { useWorkbench } from "../state/WorkbenchContext";
 /** Route navigation: links in a navigation landmark, never tabs. */
 export const WORKBENCH_NAV = [
   { to: "/", label: "Workbench" },
-  { to: "/kiro", label: "How Kiro built this" },
+  { to: "/architecture", label: "Architecture" },
   { to: "/checklist", label: "Manual checklist" },
   { to: "/about", label: "About" },
 ] as const;

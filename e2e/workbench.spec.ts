@@ -62,10 +62,10 @@ test.beforeEach(async ({ page, requests, baseURL }) => {
 
 test.describe("workbench navigation", () => {
   test("route navigation is a landmark with links and the current page marked", async ({ page }) => {
-    await page.goto("/kiro");
+    await page.goto("/architecture");
     const nav = page.getByRole("navigation", { name: "Workbench" });
-    await expect(nav.getByRole("link")).toHaveText(["Workbench", "How Kiro built this", "Manual checklist", "About"]);
-    await expect(nav.getByRole("link", { name: "How Kiro built this" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link")).toHaveText(["Workbench", "Architecture", "Manual checklist", "About"]);
+    await expect(nav.getByRole("link", { name: "Architecture" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("tablist")).toHaveCount(0);
     await expect(page.getByRole("banner")).toContainText("AegisA11y Workbench, a developer tool");
     await nav.getByRole("link", { name: "Workbench" }).click();
@@ -75,7 +75,7 @@ test.describe("workbench navigation", () => {
 
   test("every route has one h1, a unique title and no axe violations in the page", async ({ page }) => {
     const titles = new Set<string>();
-    for (const route of ["/", "/kiro", "/checklist", "/about", "/missing"]) {
+    for (const route of ["/", "/architecture", "/checklist", "/about", "/missing"]) {
       await page.goto(route);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       titles.add(await page.title());
@@ -84,13 +84,15 @@ test.describe("workbench navigation", () => {
     expect(titles.size).toBe(5);
   });
 
-  test("the Kiro page lists the real .kiro files and the real Catch Log", async ({ page }) => {
-    await page.goto("/kiro");
-    for (const folder of ["steering", "hooks"]) {
-      for (const file of readdirSync(`.kiro/${folder}`)) await expect(page.getByText(`.kiro/${folder}/${file}`, { exact: true })).toBeVisible();
+  test("the architecture page lists every real end-to-end spec, scan and the verified catch log", async ({ page }) => {
+    await page.goto("/architecture");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Architecture & verification");
+    for (const file of readdirSync("e2e").filter((f) => f.endsWith(".spec.ts"))) await expect(page.getByText(`e2e/${file}`, { exact: true })).toBeVisible();
+    for (const file of readdirSync("scripts/scan").filter((f) => f !== "lib.mjs" && f !== "run-all.mjs" && f !== "portal-bundles.mjs")) {
+      await expect(page.getByText(`scripts/scan/${file}`, { exact: true })).toBeVisible();
     }
-    for (const spec of readdirSync(".kiro/specs")) await expect(page.getByText(`.kiro/specs/${spec}/tasks.md`, { exact: true })).toBeVisible();
-    await expect(page.getByRole("table", { name: /Problems Kiro caught/ }).getByRole("row")).toHaveCount(5);
+    await expect(page.getByRole("heading", { name: "Verified Engineering Catch Log" })).toBeVisible();
+    await expect(page.getByRole("table", { name: /Defects caught by the verification gates/ }).getByRole("row")).toHaveCount(5);
   });
 
   test("the manual checklist has 18 items and keeps answers across a reload", async ({ page }) => {

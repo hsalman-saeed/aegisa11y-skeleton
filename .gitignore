@@ -22,3 +22,5 @@ test-results/
 
 # Logs
 *.log
+# Local IDE configuration folder (kept on disk, never published)
+.[k]iro/

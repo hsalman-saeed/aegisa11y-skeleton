@@ -140,7 +140,6 @@ export const ACCEPT_LOCKED =
   "Accept stays off until every check passes and the draft has no canary marker, outside address or script.";
 export const RECORDED_EXAMPLE_NOTE =
   "This replays a hand-written adversarial reply in the advisor's reply format. No AI model is called.";
-export const KIRO_CREDIT = "Built with Kiro.";
 export const NOVA_CREDIT = "The AI advisor uses Amazon Nova Pro on Amazon Bedrock.";
 export const CATCH_LOG_EMPTY =
   "No entries yet. Only real catches, each linked to the commit that fixed it, are listed here.";

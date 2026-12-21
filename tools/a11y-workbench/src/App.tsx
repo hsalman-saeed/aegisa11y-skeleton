@@ -2,7 +2,7 @@ import { AegisRoot, Link, useRouter } from "@aegis/a11y-core";
 import { WorkbenchLayout } from "./layout/WorkbenchLayout";
 import { AboutPage } from "./pages/AboutPage";
 import { ChecklistPage } from "./pages/ChecklistPage";
-import { KiroPage } from "./pages/KiroPage";
+import { ArchitecturePage } from "./pages/ArchitecturePage";
 import { WorkbenchPage } from "./pages/WorkbenchPage";
 import { WorkbenchProvider, useWorkbench, type WorkbenchServices } from "./state/WorkbenchContext";
 import "./workbench.css";
@@ -25,8 +25,8 @@ export function Routes() {
   switch (normalise(path)) {
     case "/":
       return <WorkbenchPage />;
-    case "/kiro":
-      return <KiroPage />;
+    case "/architecture":
+      return <ArchitecturePage />;
     case "/checklist":
       return <ChecklistPage />;
     case "/about":

@@ -2,9 +2,9 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import catchLog from "./catch-log.json";
-import { isRealCatch, type CatchLogEntry } from "../pages/KiroPage";
+import { isRealCatch, type CatchLogEntry } from "../pages/ArchitecturePage";
 
-describe("Kiro Catch Log", () => {
+describe("Verified Engineering Catch Log", () => {
   const entries = catchLog as CatchLogEntry[];
 
   it("has only well-formed entries", () => {

@@ -1,4 +1,4 @@
-import { AuditDrawer, type KiroItem } from "@aegis/a11y-core";
+import { AuditDrawer, type GateItem } from "@aegis/a11y-core";
 
 /**
  * Developer-only layer for the civic portal. This module is loaded with
@@ -23,12 +23,13 @@ const PAGE_NOTES: Readonly<Record<string, readonly string[]>> = {
   "not-found": ["The page still has a heading, a title and a way back home."],
 };
 
-const KIRO_HOOKS: readonly KiroItem[] = [
-  { name: "Drift check on save", description: "Runs npm run drift when an agent saves a file in apps or packages." },
-  { name: "Verify scans", description: "Runs the drift check and the safety scans when an agent finishes a turn." },
+const QUALITY_GATES: readonly GateItem[] = [
+  { name: "Drift checks", description: "npm run drift checks every portal file against the shared foundation and exits 1 on a blocking finding." },
+  { name: "Safety scans", description: "npm run scan checks public files for secrets, claims, dynamic code and private files." },
+  { name: "Browser tests", description: "Playwright runs every core flow in Chromium and fails on any request to another origin." },
 ];
 
-const KIRO_STEERING: readonly KiroItem[] = [
+const PORTAL_RULES: readonly GateItem[] = [
   { name: "Accessibility rules", description: "Labels, error summaries, contrast, focus and motion rules for every page." },
   { name: "Portal rules", description: "No runtime AI, no network requests and made-up data only." },
 ];
@@ -43,8 +44,8 @@ export default function DeveloperLayer({ pageKey, pageTitle }: DeveloperLayerPro
     <AuditDrawer
       pageName={pageTitle}
       pageNotes={PAGE_NOTES[pageKey] ?? []}
-      kiroHooks={KIRO_HOOKS}
-      kiroSteering={KIRO_STEERING}
+      qualityGates={QUALITY_GATES}
+      portalRules={PORTAL_RULES}
     />
   );
 }

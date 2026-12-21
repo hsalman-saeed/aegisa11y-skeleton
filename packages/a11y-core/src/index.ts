@@ -34,4 +34,4 @@ export { Notice, type NoticeProps, type NoticeTone } from "./notice/Notice";
 export { SummaryList, type SummaryListProps, type SummaryRow } from "./summary-list/SummaryList";
 export { DeveloperViewSwitch, type DeveloperViewSwitchProps } from "./dev-view-switch/DeveloperViewSwitch";
 export { AegisGuide } from "./aegis-guide/AegisGuide";
-export { AuditDrawer, type AuditDrawerProps, type KiroItem } from "./dev-layer/AuditDrawer";
+export { AuditDrawer, type AuditDrawerProps, type GateItem } from "./dev-layer/AuditDrawer";

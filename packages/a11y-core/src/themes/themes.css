@@ -759,7 +759,7 @@ html[data-reduced-motion="true"] *::after {
   margin: 0;
 }
 
-.aegis-kiro-card {
+.aegis-gates-card {
   margin-top: var(--aegis-space-5);
   padding: var(--aegis-space-4);
   border: 1px solid var(--aegis-text-muted);

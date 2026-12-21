@@ -4,11 +4,12 @@ import { spawnSync } from "node:child_process";
 const SCANS = [
   ["Internal ids", "scripts/scan/internal-ids.mjs"],
   ["Secrets", "scripts/scan/secrets.mjs"],
-  ["Kiro folder not ignored", "scripts/scan/kiro-not-ignored.mjs"],
+  ["Ignore rules", "scripts/scan/ignore-rules.mjs"],
   ["Guarantee wording", "scripts/scan/guarantee-wording.mjs"],
   ["Clinical terms", "scripts/scan/clinical-terms.mjs"],
   ["Endorsement wording", "scripts/scan/endorsement-wording.mjs"],
   ["Dynamic execution", "scripts/scan/dynamic-exec.mjs"],
+  ["Generic branding", "scripts/scan/generic-branding.mjs"],
 ];
 
 const results = [];

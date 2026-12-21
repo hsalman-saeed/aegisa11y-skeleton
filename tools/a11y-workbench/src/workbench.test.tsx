@@ -78,11 +78,11 @@ afterEach(() => cleanup());
 
 describe("Workbench navigation", () => {
   it("uses a navigation landmark with links and marks the current page, never tabs", async () => {
-    setup({ path: "/kiro" });
+    setup({ path: "/architecture" });
     const nav = screen.getByRole("navigation", { name: "Workbench" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Workbench", "How Kiro built this", "Manual checklist", "About"]);
-    expect(within(nav).getByRole("link", { name: "How Kiro built this" }).getAttribute("aria-current")).toBe("page");
+    expect(links.map((l) => l.textContent)).toEqual(["Workbench", "Architecture", "Manual checklist", "About"]);
+    expect(within(nav).getByRole("link", { name: "Architecture" }).getAttribute("aria-current")).toBe("page");
     expect(within(nav).getByRole("link", { name: "Workbench" }).getAttribute("aria-current")).toBeNull();
     expect(within(nav).queryByRole("tablist")).toBeNull();
     expect(screen.getByRole("banner").textContent).toContain("AegisA11y Workbench, a developer tool");
@@ -90,7 +90,7 @@ describe("Workbench navigation", () => {
 
   it("gives every route a unique title and heading with zero axe violations", async () => {
     const titles = new Set<string>();
-    for (const path of ["/", "/kiro", "/checklist", "/about", "/missing"]) {
+    for (const path of ["/", "/architecture", "/checklist", "/about", "/missing"]) {
       setup({ path });
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       await waitFor(() => expect(document.title).toContain("AegisA11y Workbench"));
@@ -101,11 +101,16 @@ describe("Workbench navigation", () => {
     expect(titles.size).toBe(5);
   });
 
-  it("lists the real Kiro files and only real Catch Log entries", () => {
-    setup({ path: "/kiro" });
-    expect(screen.getByText(".kiro/steering/workbench.md")).toBeTruthy();
-    expect(screen.getByText(".kiro/hooks/verify-scans.json")).toBeTruthy();
-    const table = screen.getByRole("table", { name: /Problems Kiro caught/ });
+  it("lists the real workspaces, suites, rules and scans, and only real Catch Log entries", () => {
+    setup({ path: "/architecture" });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Architecture & verification");
+    expect(screen.getByText("tools/a11y-workbench")).toBeTruthy();
+    expect(screen.getByText("e2e/workbench.spec.ts")).toBeTruthy();
+    expect(screen.getByText("raw-form-control")).toBeTruthy();
+    expect(screen.getByText("scripts/scan/generic-branding.mjs")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Verified Engineering Catch Log" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Verification gate" })).toBeTruthy();
+    const table = screen.getByRole("table", { name: /Defects caught by the verification gates/ });
     expect(within(table).getAllByRole("row")).toHaveLength(5);
     for (const link of within(table).getAllByRole("link")) expect(link.getAttribute("href")).toMatch(/^https:\/\/github\.com\/hsalman-saeed\/aegisa11y-skeleton\/commit\/[0-9a-f]{40}$/);
   });

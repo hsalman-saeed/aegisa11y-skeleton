@@ -12,7 +12,7 @@
 
 ## Automated safety scans
 
-`npm run scan` checks public files for leaked credentials, private planning identifiers, guarantee or compliance claims, health-related fields in the clinic portal, endorsement claims, dynamic code execution outside the sandbox, and confirms that the `.kiro` folder is tracked. Scans report file and line only and never print matched values.
+`npm run scan` checks public files for leaked credentials, private planning identifiers, guarantee or compliance claims, health-related fields in the clinic portal, endorsement claims, dynamic code execution outside the sandbox and event or tool branding, and confirms that private documents, environment files and local IDE settings are git-ignored and untracked. Scans report file and line only and never print matched values.
 
 ## Reporting a vulnerability
 

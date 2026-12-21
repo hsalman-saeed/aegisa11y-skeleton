@@ -1,6 +1,6 @@
 /**
  * Deterministic accessibility drift checks. Pure: no file system, no
- * clock, no network. The command line, the Kiro hooks and the browser
+ * clock, no network. The command line, CI pipelines and the browser
  * Workbench all call `analyze` with the same inputs and get the same report.
  */
 import type { RuleSlug } from "../fixtures/rule-slugs.ts";

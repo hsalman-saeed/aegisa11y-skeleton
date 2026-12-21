@@ -294,12 +294,12 @@ describe("clinic portal core states", () => {
     await expectNoAxeViolations();
   });
 
-  it("18. developer view on, drawer and Kiro card on the time page", async () => {
+  it("18. developer view on, drawer and quality gates card on the time page", async () => {
     const storage = draftWith({});
     createDraftStorage(storage).write(STORAGE_KEYS.clinicPrefs, { developerView: true, reducedMotion: false });
     start("/book/time", storage);
     const drawer = await screen.findByRole("complementary", { name: "Developer view: Choose who you see and when" });
-    expect(within(drawer).getByRole("heading", { name: "Built with Kiro" })).toBeTruthy();
+    expect(within(drawer).getByRole("heading", { name: "Quality gates" })).toBeTruthy();
     expect(within(drawer).getByText(/Automated checks cover about 50–60% of accessibility requirements; manual testing is still needed\./)).toBeTruthy();
     await expectNoAxeViolations();
   });
