@@ -370,9 +370,34 @@ describe("advisor proxy: privacy-safe logs and replies", () => {
       expect(JSON.stringify(h.logs)).not.toContain(leaked);
     }
     for (const entry of h.logs) {
-      expect(Object.keys(entry).sort()).toEqual(["durationMs", "layers", "outcome", "requestId", "route", "status"]);
+      const allowed = ["durationMs", "layers", "outcome", "requestId", "route", "status", "upstreamError", "upstreamStatus"];
+      expect(Object.keys(entry).every((k) => allowed.includes(k))).toBe(true);
     }
-    expect(h.logs.at(-1)?.outcome).toBe("unavailable");
+    expect(h.logs.at(-1)).toMatchObject({ outcome: "unavailable", upstreamStatus: 0, upstreamError: "model client error" });
+  });
+
+  it("logs the provider status and a sanitised error, but returns only the safe shape", async () => {
+    const forbidden: ModelClient = {
+      converse: async (): Promise<ModelResult> => ({ kind: "error", upstreamStatus: 403, upstreamError: "AccessDeniedException: not authorized" }),
+    };
+    const h = harness({ model: forbidden });
+    const response = await h.handle(adviseRequest(adviseBody()));
+    const text = await response.text();
+    expect(text).not.toContain("AccessDenied");
+    expect(text).not.toContain("403");
+    expect(Object.keys(JSON.parse(text) as object).sort()).toEqual(["aiAvailable", "layers", "ok", "reason", "requestId"]);
+    expect(h.logs.at(-1)).toMatchObject({ route: "advise", outcome: "unavailable", upstreamStatus: 403, upstreamError: "AccessDeniedException: not authorized" });
+  });
+
+  it("logs a timeout as upstream status 0 and never adds upstream fields to successful calls", async () => {
+    const hanging: ModelClient = { converse: () => new Promise<ModelResult>(() => undefined) };
+    const slow = harness({ model: hanging, timeoutMs: 30 });
+    await slow.handle(adviseRequest(adviseBody()));
+    expect(slow.logs.at(-1)).toMatchObject({ outcome: "timeout", upstreamStatus: 0, upstreamError: "timeout" });
+    const ok = harness();
+    await ok.handle(adviseRequest(adviseBody()));
+    expect(ok.logs.at(-1)?.upstreamStatus).toBeUndefined();
+    expect(ok.logs.at(-1)?.upstreamError).toBeUndefined();
   });
 
   it("every advise reply has the same safe key set", async () => {

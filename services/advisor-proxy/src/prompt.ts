@@ -24,6 +24,8 @@ export const SYSTEM_PROMPT = [
   `"wcagCriteria": 1 to 6 WCAG 2.2 success criterion numbers from this list: ${WCAG_CRITERIA.join(", ")};`,
   '"limitations": what this fix does not cover and what still needs a manual check;',
   '"imageObservations": only if an image is attached, what the image shows that matters for the finding.',
+  "The reply must be valid JSON: every key and every string in double quotes, WCAG numbers as quoted strings, line breaks inside strings written as \\n, no comments, no trailing commas.",
+  'Shape: {"patch": [{"file": "tsx", "find": "...", "replace": "..."}], "explanation": "...", "wcagCriteria": ["1.3.1", "4.1.2"], "limitations": "..."}',
   "Never include a confidence score or any number that rates your own certainty.",
   'Import only from "@aegis/a11y-core". Use only theme tokens for colour. Never add web addresses, script elements, event handler strings or dynamic code.',
 ].join("\n");

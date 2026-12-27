@@ -59,7 +59,72 @@ export const extractSingleJsonObject = (text: string): string | null => {
   return objects[0] ?? null;
 };
 
-export type ReplyCheck = { ok: true; candidate: Candidate } | { ok: false; code: string };
+export type ReplyCheck = { ok: true; candidate: Candidate } | { ok: false; code: string; detail?: string };
+
+/**
+ * Escapes raw control characters (newlines, tabs and the like) that a model
+ * writes inside JSON string values, which strict JSON forbids. Nothing
+ * outside string values is changed, so no structure can be invented.
+ */
+export const escapeControlCharsInStrings = (json: string): string => {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (const ch of json) {
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      else if (ch < " ") {
+        out += ch === "\n" ? "\\n" : ch === "\r" ? "\\r" : ch === "\t" ? "\\t" : `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`;
+        continue;
+      }
+    } else if (ch === '"') inString = true;
+    out += ch;
+  }
+  return out;
+};
+
+/**
+ * Quotes bare WCAG criterion numbers such as 1.3.1 written outside a string.
+ * A token with two dots is never valid JSON, so this cannot change the
+ * meaning of a valid reply; the strict schema still checks every value.
+ */
+export const quoteBareCriteria = (json: string): string => {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < json.length; i += 1) {
+    const ch = json[i] ?? "";
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      out += ch;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    const token = /^\d{1,2}\.\d{1,2}\.\d{1,2}(?![\d.])/.exec(json.slice(i, i + 9));
+    if (token && !/[\w.]/.test(json[i - 1] ?? "")) {
+      out += `"${token[0]}"`;
+      i += token[0].length - 1;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+};
+
+/** A parse error reduced to its kind and position. Quoted snippets of the reply are removed. */
+export const describeParseError = (error: unknown): string =>
+  (error instanceof Error ? error.message : "parse error")
+    .replace(/"(?:[^"\\]|\\.)*"/g, '"…"')
+    .replace(/'(?:[^'\\]|\\.)*'/g, "'…'")
+    .slice(0, 120);
 
 export const parseModelReply = (text: string, request: AdviseRequest): ReplyCheck => {
   if (text.length === 0 || text.length > MAX_MODEL_REPLY_CHARS) return { ok: false, code: "reply_size" };
@@ -67,12 +132,19 @@ export const parseModelReply = (text: string, request: AdviseRequest): ReplyChec
   if (json === null) return { ok: false, code: "not_one_json_object" };
   let value: unknown;
   try {
-    value = JSON.parse(json);
-  } catch {
-    return { ok: false, code: "invalid_json" };
+    value = JSON.parse(quoteBareCriteria(escapeControlCharsInStrings(json)));
+  } catch (error) {
+    return { ok: false, code: "invalid_json", detail: describeParseError(error) };
   }
   const parsed = CandidateSchema.safeParse(value);
-  if (!parsed.success) return { ok: false, code: "schema_mismatch" };
+  if (!parsed.success) {
+    // Field paths and issue codes only, never values.
+    const detail = parsed.error.issues
+      .slice(0, 4)
+      .map((issue) => `${issue.path.join(".") || "(root)"}:${issue.code}`)
+      .join(", ");
+    return { ok: false, code: "schema_mismatch", detail: detail.slice(0, 160) };
+  }
   const data = parsed.data;
   if (data.imageObservations !== undefined && !request.image) return { ok: false, code: "image_claim_without_image" };
   const applied = applyPatch({ tsx: request.tsx, css: request.css ?? "" }, data.patch);

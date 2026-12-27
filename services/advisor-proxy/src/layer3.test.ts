@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { applyPatch } from "./contract.ts";
 import { resolveConfig, resolveWorkbenchOrigin } from "./config.ts";
 import { SYSTEM_PROMPT, buildUserText, escapeUntrusted } from "./prompt.ts";
-import { extractSingleJsonObject, parseModelReply } from "./reply.ts";
+import { escapeControlCharsInStrings, extractSingleJsonObject, parseModelReply, quoteBareCriteria } from "./reply.ts";
 import { findPersonalData, findSecrets } from "./secret-patterns.ts";
 import { SNIPPET, TEST_ENV, VALID_CANDIDATE } from "./test-helpers.ts";
 
@@ -66,6 +66,43 @@ describe("strict reply schema", () => {
   it("applies a patch only where the text occurs exactly once", () => {
     expect(applyPatch({ tsx: "a b a", css: "" }, [{ file: "tsx", find: "a", replace: "c" }]).ok).toBe(false);
     expect(applyPatch({ tsx: "a b", css: "" }, [{ file: "tsx", find: "b", replace: "$&$&" }])).toEqual({ ok: true, tsx: "a $&$&", css: "" });
+  });
+});
+
+describe("model reply repair and diagnostics", () => {
+  it("accepts raw line breaks and tabs inside JSON string values", () => {
+    const raw = JSON.stringify(VALID_CANDIDATE).replace("Replaces the raw input", "Replaces\nthe raw\tinput");
+    const result = parseModelReply(raw, request);
+    expect(result.ok && result.candidate.explanation).toBe("Replaces\nthe raw\tinput with the shared field, which renders a visible label bound to the input.");
+    expect(escapeControlCharsInStrings('{"a":"x\ny"}\n')).toBe('{"a":"x\\ny"}\n');
+  });
+
+  it("accepts WCAG numbers written without quotes, as Nova Pro does", () => {
+    const raw = JSON.stringify(VALID_CANDIDATE, null, 2).replace('"1.3.1",\n    "3.3.2",\n    "4.1.2"', "1.3.1,\n    3.3.2,\n    4.1.2");
+    expect(raw).toContain("1.3.1,");
+    const result = parseModelReply(raw, request);
+    expect(result.ok && result.candidate.wcagCriteria).toEqual(["1.3.1", "3.3.2", "4.1.2"]);
+    expect(quoteBareCriteria('{"a":"see 1.3.1","b":[2.4.7, 1.4.11]}')).toBe('{"a":"see 1.3.1","b":["2.4.7", "1.4.11"]}');
+    expect(quoteBareCriteria('{"n": 1.5, "v": "x"}')).toBe('{"n": 1.5, "v": "x"}');
+  });
+
+  it("still rejects broken JSON and reports only the error kind, never reply text", () => {
+    const result = parseModelReply('{"patch": [], "explanation": "secret code here", }', request);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe("invalid_json");
+      expect(result.detail).not.toContain("secret code here");
+    }
+  });
+
+  it("reports schema failures as field paths and issue codes only", () => {
+    const result = parseModelReply(JSON.stringify({ ...VALID_CANDIDATE, wcagCriteria: ["9.9.9"], extra: "private text" }), request);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe("schema_mismatch");
+      expect(result.detail).toMatch(/wcagCriteria|unrecognized_keys/);
+      expect(result.detail).not.toContain("private text");
+    }
   });
 });
 

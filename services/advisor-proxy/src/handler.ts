@@ -5,7 +5,7 @@
  * escaped untrusted blocks, guarded model call with a timeout, then a
  * single strict-schema reply. Every reply has the same safe shape.
  */
-import type { ModelClient } from "./bedrock.ts";
+import type { ModelClient, UpstreamDiagnostics } from "./bedrock.ts";
 import type { ConfigResult } from "./config.ts";
 import {
   REASON_HTTP_STATUS,
@@ -32,6 +32,12 @@ export interface LogEntry {
   status: number;
   layers: ProxyLayerStatus[];
   durationMs: number;
+  /** Provider HTTP status (0 for a network error), only when the model call failed. */
+  upstreamStatus?: number;
+  /** Provider error type and short message, sanitised. Log only; never sent to the client. */
+  upstreamError?: string;
+  /** Why a model reply failed the strict schema: error kind and field paths only. Log only. */
+  validationDetail?: string;
 }
 
 export interface HandlerDeps {
@@ -114,7 +120,7 @@ export const createHandler = (deps: HandlerDeps) => {
       : { aiAvailable: false, reason: "not_configured", requestId };
 
   /** Runs one guarded model call and turns the outcome into a reply. Never throws. */
-  const callModel = async (requestId: string, request: AdviseRequest, model: ModelClient): Promise<StoredReply> => {
+  const callModel = async (requestId: string, request: AdviseRequest, model: ModelClient, diag: UpstreamDiagnostics): Promise<StoredReply> => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -139,10 +145,13 @@ export const createHandler = (deps: HandlerDeps) => {
         return failure(requestId, "guardrail_blocked", layers("Blocked", "Passed", "Not reached", ["guardrail_intervened", "ok", "not_reached"]));
       }
       if (result.kind === "error") {
+        if (result.upstreamStatus !== undefined) diag.upstreamStatus = result.upstreamStatus;
+        if (result.upstreamError !== undefined) diag.upstreamError = result.upstreamError;
         return failure(requestId, "unavailable", layers("Failed", "Passed", "Not reached", ["service_error", "ok", "not_reached"]));
       }
       const parsed = parseModelReply(result.text, request);
       if (!parsed.ok) {
+        if (parsed.detail !== undefined) diag.validationDetail = parsed.detail;
         return failure(requestId, "validation_failed", layers("Passed", "Passed", "Blocked", ["ok", "ok", parsed.code]));
       }
       const body: AdviseResponse = {
@@ -155,15 +164,19 @@ export const createHandler = (deps: HandlerDeps) => {
       return { status: 200, body };
     } catch {
       if (controller.signal.aborted) {
+        diag.upstreamStatus = 0;
+        diag.upstreamError = "timeout";
         return failure(requestId, "timeout", layers("Failed", "Passed", "Not reached", ["timed_out", "ok", "not_reached"]));
       }
+      diag.upstreamStatus = 0;
+      diag.upstreamError = "model client error";
       return failure(requestId, "unavailable", layers("Failed", "Passed", "Not reached", ["service_error", "ok", "not_reached"]));
     } finally {
       clearTimeout(timer);
     }
   };
 
-  const advise = async (request: Request, requestId: string, clientIp: string): Promise<StoredReply> => {
+  const advise = async (request: Request, requestId: string, clientIp: string, diag: UpstreamDiagnostics): Promise<StoredReply> => {
     const rejected = (code: string): StoredReply =>
       failure(requestId, "input_rejected", layers("Not reached", "Blocked", "Not reached", ["not_reached", code, "not_reached"]));
 
@@ -240,7 +253,7 @@ export const createHandler = (deps: HandlerDeps) => {
         break;
     }
 
-    const reply = await callModel(requestId, input, model);
+    const reply = await callModel(requestId, input, model, diag);
     try {
       await limiter.complete({ idempotencyKey: input.idempotencyKey, payloadHash, reply, nowMs: now() });
     } catch {
@@ -253,7 +266,7 @@ export const createHandler = (deps: HandlerDeps) => {
     const started = now();
     const requestId = randomId();
     const url = new URL(request.url);
-    const finish = (route: LogEntry["route"], reply: StoredReply, extra: Record<string, string> = {}): Response => {
+    const finish = (route: LogEntry["route"], reply: StoredReply, diag: UpstreamDiagnostics = {}): Response => {
       const body = reply.body;
       log({
         requestId,
@@ -262,9 +275,12 @@ export const createHandler = (deps: HandlerDeps) => {
         status: reply.status,
         layers: body.layers.map((l) => l.status),
         durationMs: Math.max(0, now() - started),
+        ...(diag.upstreamStatus !== undefined ? { upstreamStatus: diag.upstreamStatus } : {}),
+        ...(diag.upstreamError !== undefined ? { upstreamError: diag.upstreamError } : {}),
+        ...(diag.validationDetail !== undefined ? { validationDetail: diag.validationDetail } : {}),
       });
       const retry = body.retryAfterSeconds !== undefined ? { "Retry-After": String(body.retryAfterSeconds) } : {};
-      return send(request, reply.status, body, { ...retry, ...extra });
+      return send(request, reply.status, body, retry);
     };
 
     if (request.method === "OPTIONS") {
@@ -280,8 +296,9 @@ export const createHandler = (deps: HandlerDeps) => {
     }
 
     if (url.pathname === "/v1/advise" && request.method === "POST") {
-      const reply = await advise(request, requestId, clientIp);
-      return finish("advise", reply);
+      const diag: UpstreamDiagnostics = {};
+      const reply = await advise(request, requestId, clientIp, diag);
+      return finish("advise", reply, diag);
     }
 
     const known = url.pathname === "/v1/capability" || url.pathname === "/v1/advise";

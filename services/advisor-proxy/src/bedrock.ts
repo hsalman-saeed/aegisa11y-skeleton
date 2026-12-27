@@ -1,7 +1,8 @@
 /**
  * Amazon Bedrock Converse adapter, signed with SigV4 by aws4fetch. Every
  * call carries the configured guardrail and the server-side token cap.
- * Provider error bodies are never read into a reply or a log.
+ * Provider error bodies never reach a reply. Only the error type and the
+ * provider's short message, sanitised and capped, reach the server log.
  */
 import { AwsClient } from "aws4fetch";
 import type { ProxyConfig } from "./config.ts";
@@ -14,7 +15,53 @@ export interface ModelInput {
   signal: AbortSignal;
 }
 
-export type ModelResult = { kind: "output"; text: string } | { kind: "guardrail_intervened" } | { kind: "error" };
+/**
+ * Upstream diagnostics travel only to the server log, never to the browser.
+ * `upstreamStatus` is the provider's HTTP status, or 0 for a network error.
+ */
+export interface UpstreamDiagnostics {
+  upstreamStatus?: number;
+  upstreamError?: string;
+  /** Why a model reply failed layer 3: parse error kind and position, or schema field paths. Never reply text. */
+  validationDetail?: string;
+}
+
+export type ModelResult =
+  | { kind: "output"; text: string }
+  | { kind: "guardrail_intervened" }
+  | ({ kind: "error" } & UpstreamDiagnostics);
+
+export const UPSTREAM_ERROR_MAX_CHARS = 180;
+const UPSTREAM_BODY_MAX_CHARS = 4_096;
+
+/**
+ * Makes a provider error safe to log: resource names, account numbers and
+ * key ids are replaced, control characters removed, length capped.
+ */
+export const sanitiseUpstreamError = (text: string): string =>
+  text
+    .replace(/arn:aws[a-z-]*:[^\s"',;)]+/gi, "[arn]")
+    .replace(/(?<![A-Z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])/g, "[key-id]")
+    .replace(/(?<!\d)\d{12}(?!\d)/g, "[account]")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, UPSTREAM_ERROR_MAX_CHARS);
+
+/** Error type header plus the provider's JSON `message`, sanitised. Reads at most 4 KB of the body. */
+export const describeUpstreamError = async (response: Response): Promise<string> => {
+  const type = (response.headers.get("x-amzn-errortype") ?? "").split(":")[0]?.trim() ?? "";
+  let message = "";
+  try {
+    const text = (await response.text()).slice(0, UPSTREAM_BODY_MAX_CHARS);
+    const json = JSON.parse(text) as Record<string, unknown>;
+    const value = json["message"] ?? json["Message"];
+    if (typeof value === "string") message = value;
+  } catch {
+    // no readable JSON message
+  }
+  return sanitiseUpstreamError([type, message].filter(Boolean).join(": ") || "no error details");
+};
 
 export interface ModelClient {
   converse(input: ModelInput): Promise<ModelResult>;
@@ -77,11 +124,18 @@ export const createBedrockClient = (config: ProxyConfig, fetchImpl: FetchLike): 
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify(converseBody(config, input)),
       });
-      // Abort errors propagate so the caller can report a timeout.
-      const response = await fetchImpl(signed, { signal: input.signal });
+      let response: Response;
+      try {
+        response = await fetchImpl(signed, { signal: input.signal });
+      } catch (error) {
+        // Abort errors propagate so the caller can report a timeout.
+        if (input.signal.aborted) throw error;
+        const name = error instanceof Error ? error.name : "unknown";
+        return { kind: "error", upstreamStatus: 0, upstreamError: sanitiseUpstreamError(`network error: ${name}`) };
+      }
       if (!response.ok) {
-        await response.body?.cancel().catch(() => undefined);
-        return { kind: "error" };
+        // The details go to the server log only; the caller sees a plain "unavailable".
+        return { kind: "error", upstreamStatus: response.status, upstreamError: await describeUpstreamError(response) };
       }
       let json: unknown;
       try {

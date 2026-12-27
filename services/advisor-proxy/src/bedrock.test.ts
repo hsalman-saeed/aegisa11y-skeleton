@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { converseBody, converseUrl, createBedrockClient, readConverseReply, type FetchLike } from "./bedrock.ts";
+import { converseBody, converseUrl, createBedrockClient, readConverseReply, sanitiseUpstreamError, type FetchLike } from "./bedrock.ts";
 import { resolveConfig, type ProxyConfig } from "./config.ts";
 import { TEST_ENV } from "./test-helpers.ts";
 
@@ -62,9 +62,40 @@ describe("Bedrock Converse adapter (mocked, no network)", () => {
     expect(readConverseReply("nonsense")).toEqual({ kind: "error" });
   });
 
-  it("turns any provider error into a plain error without reading its body", async () => {
-    const { fetchImpl } = capture(new Response('{"message":"arn:aws:bedrock:secret detail"}', { status: 403 }));
+  it("reports provider errors as status plus a sanitised type and message, for the log only", async () => {
+    const body = JSON.stringify({ message: "User: arn:aws:iam::123456789012:user/proxy is not authorized to perform: bedrock:InvokeModel" });
+    const headers = { "x-amzn-errortype": "AccessDeniedException:http://internal.amazon.com/coral/com.amazon.bedrock/" };
+    const { fetchImpl } = capture(new Response(body, { status: 403, headers }));
     const result = await createBedrockClient(config(), fetchImpl).converse({ system: "s", userText: "u", signal: new AbortController().signal });
-    expect(result).toEqual({ kind: "error" });
+    expect(result).toEqual({ kind: "error", upstreamStatus: 403, upstreamError: "AccessDeniedException: User: [arn] is not authorized to perform: bedrock:InvokeModel" });
+  });
+
+  it("caps the logged error at 180 characters and copes with a non-JSON body", async () => {
+    const long = new Response(JSON.stringify({ message: "x".repeat(500) }), { status: 400, headers: { "x-amzn-errortype": "ValidationException" } });
+    const one = await createBedrockClient(config(), capture(long).fetchImpl).converse({ system: "s", userText: "u", signal: new AbortController().signal });
+    expect(one.kind === "error" && one.upstreamError?.length).toBe(180);
+    const html = new Response("<html>bad gateway</html>", { status: 502 });
+    const two = await createBedrockClient(config(), capture(html).fetchImpl).converse({ system: "s", userText: "u", signal: new AbortController().signal });
+    expect(two).toEqual({ kind: "error", upstreamStatus: 502, upstreamError: "no error details" });
+    expect(sanitiseUpstreamError(`key ${["AK", "IA"].join("")}ABCDEFGHIJKLMNOP account 123456789012`)).toBe("key [key-id] account [account]");
+  });
+
+  it("reports a network failure as status 0 and rethrows an abort", async () => {
+    const failing: FetchLike = async () => {
+      throw new TypeError("fetch failed");
+    };
+    const result = await createBedrockClient(config(), failing).converse({ system: "s", userText: "u", signal: new AbortController().signal });
+    expect(result).toEqual({ kind: "error", upstreamStatus: 0, upstreamError: "network error: TypeError" });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(createBedrockClient(config(), failing).converse({ system: "s", userText: "u", signal: controller.signal })).rejects.toThrow();
+  });
+
+  it("signs the double-encoded model path that SigV4 expects for non-S3 services", async () => {
+    const { seen, fetchImpl } = capture(okReply({ output: { message: { content: [{ text: "{}" }] } } }));
+    await createBedrockClient(config(), fetchImpl).converse({ system: "s", userText: "u", signal: new AbortController().signal, });
+    // The wire path keeps %3A; aws4fetch canonicalises it as %253A, which is what Bedrock verifies.
+    expect(new URL(seen[0]?.url ?? "").pathname).toBe("/model/amazon.nova-pro-v1%3A0/converse");
+    expect(seen[0]?.headers.get("authorization")).toMatch(/SignedHeaders=[a-z0-9;-]*host[a-z0-9;-]*x-amz-date/);
   });
 });
