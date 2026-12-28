@@ -12,7 +12,47 @@ Never put a credential in a file in this repository. Secrets are entered only wi
 | Cloudflare account | free plan |
 | Wrangler | run with `npx wrangler@latest`; log in once with `npx wrangler@latest login` |
 | Amazon Bedrock | access to Amazon Nova Pro in us-east-1, a Bedrock Guardrail and its version |
-| IAM user for the proxy | least privilege: `bedrock:InvokeModel` on the Nova Pro model and its US cross-region profile, and `bedrock:ApplyGuardrail` on the one guardrail. Nothing else |
+| IAM user for the proxy | least privilege: `bedrock:InvokeModel` on Nova Pro and `bedrock:ApplyGuardrail` on your guardrail. Nothing else. See the policy below |
+
+### Least-privilege IAM policy
+
+Replace `<ACCOUNT_ID>` and `<GUARDRAIL_ID>` with your own values. When a Converse call carries a guardrail, Bedrock checks `bedrock:ApplyGuardrail` against the guardrail and against the US guardrail profile, which can route the check to another US region. Allowing only the guardrail in us-east-1 gives `AccessDeniedException ... bedrock:ApplyGuardrail`.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeNovaPro",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel"],
+      "Resource": [
+        "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+        "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:inference-profile/us.amazon.nova-pro-v1:0",
+        "arn:aws:bedrock:us-east-2::foundation-model/amazon.nova-pro-v1:0",
+        "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-pro-v1:0"
+      ]
+    },
+    {
+      "Sid": "ApplyGuardrail",
+      "Effect": "Allow",
+      "Action": ["bedrock:ApplyGuardrail"],
+      "Resource": [
+        "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:guardrail/<GUARDRAIL_ID>",
+        "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:guardrail-profile/us.guardrail.v1:0",
+        "arn:aws:bedrock:us-east-2:<ACCOUNT_ID>:guardrail-profile/us.guardrail.v1:0",
+        "arn:aws:bedrock:us-west-2:<ACCOUNT_ID>:guardrail-profile/us.guardrail.v1:0"
+      ]
+    }
+  ]
+}
+```
+
+The three cross-region model entries are needed only if `BEDROCK_MODEL_ID` is the US profile `us.amazon.nova-pro-v1:0`.
+
+### Reading a failed advisor call
+
+Run `npx wrangler@latest tail <worker-name>` and send one request. A failed call logs `upstreamStatus` and a sanitised `upstreamError` (AWS error type and message, with resource names and account numbers replaced). A reply that fails the strict schema logs `validationDetail` (parse error position or field paths, never the reply text). None of these fields are sent to the browser.
 | Budget alert | set an AWS budget alert before any live call |
 
 Run the full local check first:
@@ -33,13 +73,14 @@ Create three Pages projects (Direct Upload), for example `aegis-civic`, `aegis-c
 
 ```bash
 cd services/advisor-proxy
-# Set the Workbench origin in wrangler.toml [vars] WORKBENCH_ORIGIN, for example https://aegis-workbench.pages.dev
+# wrangler.toml holds only a placeholder origin, so always pass the real Workbench origin on deploy.
+# A deploy without it resets the origin and the browser blocks every advisor request (CORS).
 npx wrangler@latest secret put BEDROCK_GUARDRAIL_ID
 npx wrangler@latest secret put BEDROCK_GUARDRAIL_VERSION
 npx wrangler@latest secret put AWS_ACCESS_KEY_ID
 npx wrangler@latest secret put AWS_SECRET_ACCESS_KEY
 npx wrangler@latest secret put CLIENT_KEY_SALT
-npx wrangler@latest deploy
+npx wrangler@latest deploy --var WORKBENCH_ORIGIN:https://aegis-workbench.pages.dev
 ```
 
 Required settings (names only):
