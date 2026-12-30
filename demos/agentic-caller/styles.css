@@ -1,0 +1,124 @@
+/*
+ * Demo partner site. Every colour is a token defined once below. Contrast,
+ * computed exactly and cut to two decimals: text on page 16.56:1, on panel
+ * 15.02:1; muted text on page 6.47:1, on panel 5.87:1; accent on page 8.25:1,
+ * on panel 7.49:1; white on accent 8.25:1; borders on page 4.78:1, on panel 4.34:1.
+ */
+:root {
+  --page: #ffffff;
+  --panel: #f2f4f7;
+  --text: #1b1f24;
+  --muted: #565f6b;
+  --accent: #1f4f8a;
+  --on-accent: #ffffff;
+  --line: #6b7380;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+  --chat-a11y-focus: var(--accent);
+  --chat-a11y-link: var(--accent);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--page);
+  color: var(--text);
+  font: 100%/1.5 system-ui, sans-serif;
+}
+body {
+  margin: 0 auto;
+  max-width: 70rem;
+  padding: 1rem;
+  overflow-wrap: break-word;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+main:focus {
+  outline: none;
+}
+.site-header {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+.site-name {
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin: 0.5rem 0 0;
+}
+.demo-note,
+.assistant-note {
+  color: var(--muted);
+}
+.code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.site-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+/* The agent runtime reads these. White text sits on --ns-primary. */
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: var(--page);
+  --ns-fg: var(--text);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent);
+  --ns-border: var(--line);
+  --ns-panelbg: var(--page);
+  --ns-msgbg: var(--panel);
+  --ns-muted: var(--muted);
+}
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+@media (min-width: 60rem) {
+  .assistant-panels {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 36rem;
+}
+#agent-app .ns-chat {
+  background: var(--page);
+}
+#agent-app button {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

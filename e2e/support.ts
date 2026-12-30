@@ -61,6 +61,18 @@ export const runAxe = async (page: Page): Promise<AxeOutcome> => {
   }, AXE_TAGS);
 };
 
+/** Runs axe-core on one part of the page, such as the assistant's mount. */
+export const runAxeOn = async (page: Page, selector: string): Promise<string[]> => {
+  await page.addScriptTag({ content: AXE_SOURCE });
+  return page.evaluate(
+    async ({ tags, selector: sel }) => {
+      const axe = (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<{ violations: { id: string; nodes: { target: unknown[] }[] }[] }> } }).axe;
+      const results = await axe.run({ include: [sel] }, { runOnly: { type: "tag", values: tags }, iframes: false });
+      return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => JSON.stringify(n.target)).join(", ")}`);
+    },
+    { tags: AXE_TAGS, selector },
+  );
+};
 export const expectNoAxeViolations = async (page: Page): Promise<void> => {
   expect((await runAxe(page)).violations).toEqual([]);
 };

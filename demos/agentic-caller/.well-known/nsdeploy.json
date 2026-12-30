@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "library_desk",
+      "front_man": "library_assistant",
+      "aliases": [
+        "library_desk",
+        "library_assistant"
+      ],
+      "url": "library_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

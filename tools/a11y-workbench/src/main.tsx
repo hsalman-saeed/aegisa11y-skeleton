@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { configuredAdvisorUrl, createAdvisorClient } from "./advisor/client";
+import { loadSiteModule } from "./agent/mount";
 import { createIframeSandbox } from "./sandbox/host";
 
 const container = document.getElementById("root");
@@ -12,6 +13,7 @@ const services = {
   storage: createDraftStorage(browserStorage()),
   sandboxFactory: createIframeSandbox,
   advisor: createAdvisorClient(configuredAdvisorUrl()),
+  assistantLoader: loadSiteModule,
 };
 
 createRoot(container).render(

@@ -15,8 +15,9 @@ tools/a11y-workbench/public/sandbox-runtime.js
 tools/a11y-workbench/public/sandbox-runtime.css
 .wrangler/
 playwright-report/
-# End-to-end build copy and measurements
+# End-to-end build copies and measurements
 dist-e2e/
+dist-e2e-default/
 e2e-metrics/
 test-results/
 

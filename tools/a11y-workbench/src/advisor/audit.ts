@@ -18,7 +18,7 @@ export interface AuditEvent {
 
 const DISPOSITIONS = new Set(["ACCEPT", "MODIFY", "REJECT"]);
 const CHECK_RESULTS = new Set(["CHECKS_PASSED", "CHECKS_FAILED", "CHECKS_INCOMPLETE", "NOT_RUN"]);
-const RUN_KINDS = new Set(["live", "simulated", "recorded"]);
+const RUN_KINDS = new Set(["live", "simulated", "recorded", "agent"]);
 
 export const isAuditEvent = (value: unknown): value is AuditEvent => {
   if (typeof value !== "object" || value === null) return false;

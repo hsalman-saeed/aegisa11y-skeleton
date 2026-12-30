@@ -288,3 +288,109 @@
   padding: var(--aegis-space-2);
   border-bottom: 1px solid var(--aegis-text-muted);
 }
+
+/*
+ * Bring-your-own-key accessibility assistant. The agent runtime reads the
+ * --ns-* variables; each one maps to a Workbench theme token. The runtime
+ * draws white text on --ns-primary and --ns-accent, so both use the dark
+ * surface token. The full accessibility patch for the runtime's chat is a
+ * separate stylesheet.
+ */
+.wb-assistant {
+  margin-top: var(--aegis-space-6);
+  padding-top: var(--aegis-space-5);
+  border-top: 1px solid var(--aegis-text-muted);
+}
+:root {
+  --chat-a11y-focus: var(--aegis-focus);
+  --chat-a11y-link: var(--aegis-primary);
+}
+#agent-app {
+  --ns-font: var(--aegis-font-text);
+  --ns-bg: var(--aegis-bg);
+  --ns-fg: var(--aegis-text);
+  --ns-primary: var(--aegis-surface);
+  --ns-accent: var(--aegis-surface);
+  --ns-border: var(--aegis-text-muted);
+  --ns-panelbg: var(--aegis-surface);
+  --ns-msgbg: var(--aegis-surface);
+  --ns-muted: var(--aegis-text-muted);
+  color: var(--aegis-text);
+}
+.wb-assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--aegis-space-4);
+  margin-top: var(--aegis-space-4);
+}
+@media (min-width: 1000px) {
+  .wb-assistant-panels {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 40rem;
+}
+#agent-app .ns-chat {
+  background: var(--aegis-bg);
+}
+#agent-app button {
+  margin: 0;
+}
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+/* The runtime gives agent cards a fixed light background and its warning hint a fixed
+   amber; both fail contrast on this dark theme. The warning keeps its bold weight. */
+#agent-app .ns-anode {
+  background: var(--aegis-surface);
+  color: var(--aegis-text);
+}
+#agent-app .ns-anode .ns-arole {
+  color: var(--aegis-text-muted);
+}
+#agent-app .ns-hint.warn {
+  color: var(--aegis-text);
+}
+.wb-review {
+  max-width: 40rem;
+  width: 90%;
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--aegis-space-5);
+  border: 1px solid var(--aegis-text-muted);
+  border-radius: var(--aegis-radius-card);
+  background: var(--aegis-surface);
+  color: var(--aegis-text);
+}
+.wb-review::backdrop {
+  background: var(--aegis-bg);
+  opacity: 0.8;
+}
+.wb-review dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) 1fr;
+  gap: var(--aegis-space-1) var(--aegis-space-4);
+  margin: var(--aegis-space-4) 0;
+}
+.wb-review dt {
+  font-weight: 700;
+}
+.wb-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.wb-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .wb-review dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .wb-review dd {
+    margin-bottom: var(--aegis-space-2);
+  }
+}

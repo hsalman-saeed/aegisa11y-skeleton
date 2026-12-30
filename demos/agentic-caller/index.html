@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  Demo partner site for the AegisA11y Workbench's shared HTML snippet check. All content
+  is made up. Based on the standalone page and assistant section templates of the
+  agentify-website skill (Apache-2.0); see the footer and THIRD_PARTY_NOTICES.md.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A made-up library events page whose assistant asks the AegisA11y Workbench to check its signup card for accessibility problems.">
+    <title>Riverside Library events, a demo partner site</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="agent/chat-a11y.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <p class="site-name">Riverside Library events</p>
+      <p class="demo-note">A made-up demo site. No real library, events or people.</p>
+    </header>
+    <main id="main" tabindex="-1">
+      <h1>Riverside Library events</h1>
+      <p>This page is a partner site in a demo of agent websites working together. Its assistant can ask another site's assistant, the <a id="partner-link" href="https://aegisa11y-agentic-workbench.pages.dev/">AegisA11y Workbench</a>, to check an HTML component for accessibility problems. It asks you first, on a card in the chat.</p>
+
+      <section aria-labelledby="events-heading">
+        <h2 id="events-heading">This month</h2>
+        <ul id="events">
+          <li>Reading club, first Tuesday of the month</li>
+          <li>Story time for children, every Saturday morning</li>
+          <li>Local history talk, last Thursday of the month</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="component-heading">
+        <h2 id="component-heading">Our signup card, before review</h2>
+        <p>This is the HTML of a signup card we want to put on the page. It is shown here as code, not used: it has problems on purpose, so the check has something to find.</p>
+        <pre class="code"><code id="component-source">&lt;div class="signup" style="background:#ffffff"&gt;
+  &lt;img src="/img/reading-club.png"&gt;
+  &lt;p style="color:#aaaaaa"&gt;Join the reading club. Places are limited.&lt;/p&gt;
+  &lt;input type="email" name="email"&gt;
+  &lt;button style="outline:none"&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the library desk</h2>
+        <p>Ask about this page, or ask the assistant to have the AegisA11y Workbench check the signup card.</p>
+        <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below. When the assistant asks the AegisA11y Workbench, it sends the card's HTML in that request, only after you agree on the card in the chat. The Workbench's assistant then runs in this browser, on your key.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load. You can still read the page.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>Automated checks cover about 50–60% of accessibility requirements; manual testing is still needed.</p>
+      <p>Built from the agent network browser runtime and page templates of the <a href="https://github.com/cognizant-ai-labs/agentic-web">agentic-web project</a> (commit a5efcf5), used under the Apache License 2.0, with the MIT-licensed chat accessibility layer from AegisA11y Skeleton.</p>
+    </footer>
+  </body>
+</html>

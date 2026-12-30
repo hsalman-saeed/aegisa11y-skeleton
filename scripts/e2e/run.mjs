@@ -4,11 +4,11 @@
  * server, run its Playwright project with one worker, stop the server,
  * then move on. Never two servers or two browsers at once.
  *
- * Needs `npm run build` first. The Workbench suite also builds a test copy
- * of the Workbench into dist-e2e with the advisor address set to a
- * reserved .invalid host. The tests answer that host inside the browser
- * with the real proxy code and a scripted model, so nothing leaves the
- * machine.
+ * Needs `npm run build` first. Each Workbench suite builds its own test
+ * copy with its local origin in the sandbox policy: dist-e2e, with the
+ * advisor address set to a reserved .invalid host that the tests answer
+ * inside the browser with the real proxy code and a scripted model, and
+ * dist-e2e-default, with no advisor address. Nothing leaves the machine.
  *
  *   node scripts/e2e/run.mjs [civic] [clinic] [workbench] [workbench-default]
  *
@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { SUITES, prepareWorkbench, startPreview } from "./serve.mjs";
+import { SUITES, prepareSuite, startPreview } from "./serve.mjs";
 
 const PLAYWRIGHT = path.resolve("node_modules/@playwright/test/cli.js");
 
@@ -65,7 +65,7 @@ for (const name of order) {
   const suite = SUITES[name];
   const cwd = path.resolve(suite.dir);
   if (suite.prepare) {
-    if (!prepareWorkbench(cwd, suite.outDir)) process.exit(2);
+    if (!prepareSuite(name)) process.exit(2);
   } else if (!existsSync(path.join(cwd, suite.outDir, "index.html"))) {
     console.error(`${suite.dir}/${suite.outDir} is missing. Run npm run build first.`);
     process.exit(2);

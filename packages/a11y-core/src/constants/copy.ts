@@ -143,3 +143,52 @@ export const RECORDED_EXAMPLE_NOTE =
 export const NOVA_CREDIT = "The AI advisor uses Amazon Nova Pro on Amazon Bedrock.";
 export const CATCH_LOG_EMPTY =
   "No entries yet. Only real catches, each linked to the commit that fixed it, are listed here.";
+
+// Workbench accessibility assistant (an open agent network that runs in the browser
+// with the developer's own AI provider key). Kept apart from the guarded advisor.
+export const ADVISOR_PATH_LABEL = "Try without a key: the guarded AI fix advisor. This site pays for it, with daily limits.";
+export const AGENT_PATH_LABEL =
+  "Bring your own key: the accessibility assistant, an open agent network that runs in your browser.";
+export const AGENT_DATA_NOTICE =
+  "Your messages, and the code and findings the assistant reads, go to the AI provider you choose in the assistant's settings. Your provider key is saved in this browser. You confirm Accept before it is recorded.";
+export const AGENT_SAFETY_NOTE =
+  "The assistant's drafts go through the same deterministic checks and your own Accept decision as the advisor's drafts. The advisor's server-side guardrail, model lock and limits do not apply to the assistant.";
+export const AGENT_GREETING =
+  "I can read the code in the Workbench editor, run the drift and render-safety checks, explain findings and draft a fix for you to review. I cannot change your files.";
+export const AGENT_STATUS_CONNECTING =
+  "Connecting the assistant. If this message stays, the assistant could not load. The rest of the Workbench still works.";
+export const AGENT_STATUS_NEEDS_KEY = "The assistant needs your AI provider key. Add it in AI model settings below.";
+export const AGENT_STATUS_READY = "Assistant connected to this Workbench.";
+export const AGENT_STATUS_FAILED = "The assistant could not load. The rest of the Workbench still works.";
+export const AGENT_STATUS_OFF = "The assistant is not loaded in this view.";
+export const AGENT_DRAFT_HEADING = "AI draft from your own model";
+export const AGENT_DRAFT_LIMITATIONS =
+  "Drafted by the AI model you chose, in your browser. It is unverified until the deterministic checks pass and you decide.";
+export const AGENT_PAGE_MISSING = "Open the Workbench main page first, then ask again.";
+export const AGENT_EDITOR_EMPTY = "The editor is empty. Paste a component or pick a preset first.";
+export const AGENT_BUSY = "The Workbench is still checking a draft. Wait for it to finish, then ask again.";
+export const AGENT_NO_DRAFT = "There is no draft to accept. Draft a fix first.";
+export const AGENT_DRAFT_CHANGED = "The draft on the page has changed. Read the findings again and use the current preview ID.";
+export const AGENT_DRAFT_EDITING = "The developer is editing the draft. The checks must run again on the edit first.";
+export const AGENT_ALREADY_DECIDED = "A decision was already recorded for this draft.";
+export const AGENT_ACCEPT_LOCKED =
+  "Accept is locked: the deterministic checks did not pass, or the draft has a canary marker, outside address or script.";
+export const ACCEPT_DIALOG = {
+  title: "Accept this AI draft?",
+  sentence:
+    "This records Accept for the draft below in this browser's audit log. It does not change any file in your project: copy the code yourself. The automated checks passed, but they cover only part of accessibility, so test by hand too.",
+  confirm: "Record Accept",
+  decline: "Keep reviewing",
+} as const;
+export const SNIPPET_AUDIT_LIMITS =
+  "Only the HTML you sent was checked, without your page's styles or scripts. Colour contrast, target size and reflow need a check on the real page, and some results need a person to review them.";
+export const SNIPPET_TOO_LONG = `The HTML snippet must be ${MAX_SNIPPET_CHARS.toLocaleString("en-US")} characters or fewer.`;
+export const SNIPPET_AUDIT_UNAVAILABLE = "The HTML check needs a browser. It could not run here.";
+export const AGENT_CHAT_LABELS = {
+  input: "Message to the accessibility assistant",
+  you: "You:",
+  assistant: "Assistant:",
+  deleted: "Setup deleted. Its key was cleared from this tab, and the page reloaded so it is no longer used.",
+  agentState: "State: {state}.",
+  closeDialog: "Close",
+} as const;

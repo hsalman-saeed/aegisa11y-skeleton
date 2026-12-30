@@ -10,6 +10,7 @@ const SCANS = [
   ["Endorsement wording", "scripts/scan/endorsement-wording.mjs"],
   ["Dynamic execution", "scripts/scan/dynamic-exec.mjs"],
   ["Generic branding", "scripts/scan/generic-branding.mjs"],
+  ["Vendor integrity", "scripts/scan/vendor-integrity.mjs"],
 ];
 
 const results = [];

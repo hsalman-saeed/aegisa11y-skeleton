@@ -1,0 +1,3 @@
+# Vendored third-party runtime: keep the exact upstream bytes on every checkout,
+# so the hash pin in scripts/scan/vendor-hashes.json matches on every system.
+tools/a11y-workbench/public/runtime/** -text

@@ -55,6 +55,7 @@ Suggested walk-through:
 | `packages/drift-engine` | Deterministic drift checks, the `aegis-drift` command line and the regression fixtures |
 | `tools/a11y-workbench` | A developer tool, not a third application. Browser drift checks, the sandbox and the guarded AI advisor |
 | `services/advisor-proxy` | The server-side proxy for the AI advisor. It holds credentials and enforces every limit |
+| `demos/agentic-caller` | A made-up demo partner site, not an application. Its assistant asks the Workbench's shared HTML snippet check to audit a component |
 | `scripts/` | Safety scans, the bundle check, the architecture manifest generator and the browser test runner |
 | `e2e/` | Real-browser tests with Playwright |
 | `docs/` | Architecture and deployment guides |

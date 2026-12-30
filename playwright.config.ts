@@ -38,7 +38,7 @@ export default defineConfig({
   projects: [
     { name: "civic", testMatch: "civic.spec.ts", use: { baseURL: `http://localhost:${PORTS.civic}` } },
     { name: "clinic", testMatch: "clinic.spec.ts", use: { baseURL: `http://localhost:${PORTS.clinic}` } },
-    { name: "workbench", testMatch: "workbench.spec.ts", use: { baseURL: `http://localhost:${PORTS.workbench}` } },
+    { name: "workbench", testMatch: ["workbench.spec.ts", "assistant.spec.ts", "caller.spec.ts"], use: { baseURL: `http://localhost:${PORTS.workbench}` } },
     { name: "workbench-default", testMatch: "workbench-default.spec.ts", use: { baseURL: `http://localhost:${PORTS.workbenchDefault}` } },
   ],
   ...(managedByRunner

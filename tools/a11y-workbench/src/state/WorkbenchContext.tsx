@@ -3,16 +3,19 @@ import type { CapabilityResponse } from "@aegis/advisor-proxy/contract";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AdvisorClient } from "../advisor/client";
 import { readAudit, type AuditEvent } from "../advisor/audit";
+import type { AssistantLoader } from "../agent/mount";
 import type { SandboxFactory } from "../sandbox/host";
 
 /**
- * Shared Workbench services: local storage, the sandbox factory and the
- * advisor client. Tests pass fakes for the sandbox and the advisor.
+ * Shared Workbench services: local storage, the sandbox factory, the
+ * advisor client and the loader of the bring-your-own-key assistant. Tests
+ * pass fakes for the sandbox and the advisor, and no assistant loader.
  */
 export interface WorkbenchServices {
   storage: DraftStorage;
   sandboxFactory: SandboxFactory;
   advisor: AdvisorClient;
+  assistantLoader?: AssistantLoader | undefined;
 }
 
 export interface WorkbenchPrefs {

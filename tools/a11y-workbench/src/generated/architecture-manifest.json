@@ -149,6 +149,23 @@
       "kind": "unit"
     },
     {
+      "path": "tools/a11y-workbench/src/agent/agent.test.ts",
+      "kind": "unit"
+    },
+    {
+      "path": "tools/a11y-workbench/src/agent/chat-a11y.test.ts",
+      "kind": "rendered"
+    },
+    {
+      "path": "tools/a11y-workbench/src/agent/site-model.test.ts",
+      "kind": "rendered"
+    },
+    {
+      "path": "tools/a11y-workbench/src/agent/snippet-audit.test.ts",
+      "kind": "property",
+      "properties": 1
+    },
+    {
       "path": "tools/a11y-workbench/src/catch-log/catch-log.test.ts",
       "kind": "unit"
     },
@@ -168,6 +185,14 @@
     {
       "path": "tools/a11y-workbench/src/workbench.test.tsx",
       "kind": "rendered"
+    },
+    {
+      "path": "e2e/assistant.spec.ts",
+      "kind": "e2e"
+    },
+    {
+      "path": "e2e/caller.spec.ts",
+      "kind": "e2e"
     },
     {
       "path": "e2e/civic.spec.ts",
@@ -229,6 +254,10 @@
     {
       "label": "Generic branding",
       "path": "scripts/scan/generic-branding.mjs"
+    },
+    {
+      "label": "Vendor integrity",
+      "path": "scripts/scan/vendor-integrity.mjs"
     }
   ]
 }

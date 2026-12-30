@@ -1,0 +1,177 @@
+/*
+ * chat-a11y.css: the style half of chat-a11y.js for the agent network browser
+ * runtime's chat panel. MIT licence. See docs/chat-accessibility-patch.md.
+ *
+ * No colour values: everything uses the runtime's own --ns-* variables, so the
+ * patch follows the site's palette. Set --chat-a11y-focus to the site's focus
+ * colour; it falls back to the chat's text colour.
+ * Every rule is scoped to .chat-a11y, the class applyChatA11y() adds to the mount.
+ */
+
+/* Text only screen readers hear. */
+.chat-a11y .chat-a11y-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* 1. The message box's visible label. */
+.chat-a11y .chat-a11y-label {
+  flex: 1 0 100%;
+  font-weight: 600;
+  color: var(--ns-fg);
+}
+
+/* 3. One visible focus ring on every control in the chat, also on the message box,
+   where the runtime removes it. 3 px, 2 px away from the control. */
+.chat-a11y :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.chat-a11y .ns-inputbar input:focus,
+.chat-a11y-dialog :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--chat-a11y-focus, var(--ns-fg)) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* 4. Targets at least 24 by 24 CSS pixels. */
+.chat-a11y :is(summary, button, .ns-anode) {
+  min-height: max(24px, 1.5rem);
+}
+.chat-a11y summary {
+  display: flex;
+  align-items: center;
+}
+
+/* 5. No spinning or pulsing for visitors who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .chat-a11y *,
+  .chat-a11y *::before,
+  .chat-a11y *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduced-motion="true"] .chat-a11y *,
+html[data-reduced-motion="true"] .chat-a11y *::before,
+html[data-reduced-motion="true"] .chat-a11y *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* 6. The input row wraps at 320 CSS pixels and at 200 percent text. */
+.chat-a11y .ns-inputbar {
+  flex-wrap: wrap;
+}
+.chat-a11y .ns-inputbar button,
+.chat-a11y .ns-consent-actions button {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+.chat-a11y .ns-msg {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* 10. The developer trace toggle and its log are mouse-only upstream, so they are
+   not offered. */
+.chat-a11y #ns-devtoggle {
+  display: none !important;
+}
+
+/* 11. Who wrote each message, read before the message by screen readers. */
+.chat-a11y #ns-msgs > .ns-msg.user::before {
+  content: var(--chat-a11y-you);
+}
+.chat-a11y #ns-msgs > .ns-msg.bot:not(.ns-turn-status)::before {
+  content: var(--chat-a11y-assistant);
+}
+.chat-a11y #ns-msgs > .ns-msg::before {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.chat-a11y #ns-msgs > .ns-msg {
+  position: relative;
+}
+
+/* 14. Colours the runtime hard-codes, which fail contrast on dark or custom palettes. */
+.chat-a11y .ns-consent {
+  background: var(--ns-msgbg);
+  color: var(--ns-fg);
+  border: 1px solid var(--ns-border);
+}
+.chat-a11y .ns-consent-req,
+.chat-a11y .ns-consent-done {
+  color: var(--ns-fg);
+}
+.chat-a11y .ns-consent-actions button.ghost {
+  background: transparent;
+  color: var(--ns-fg);
+  border: 1px solid var(--ns-border);
+}
+.chat-a11y .ns-anode {
+  background: var(--ns-panelbg);
+  color: var(--ns-fg);
+}
+.chat-a11y .ns-anode .ns-arole,
+.chat-a11y .ns-anode .ns-aaddr,
+.chat-a11y .ns-hint {
+  color: var(--ns-muted);
+}
+.chat-a11y .ns-hint.warn {
+  color: var(--ns-fg);
+}
+.chat-a11y .ns-modal-card {
+  background: var(--ns-panelbg);
+  color: var(--ns-fg);
+  border: 1px solid var(--ns-border);
+}
+.chat-a11y .ns-modal-card .ns-mrole,
+.chat-a11y .ns-modal-card h5 {
+  color: var(--ns-muted);
+}
+.chat-a11y .ns-modal-card pre {
+  background: var(--ns-bg);
+  color: var(--ns-fg);
+}
+.chat-a11y .ns-modal-close {
+  color: var(--ns-fg);
+  min-width: max(24px, 1.5rem);
+}
+.chat-a11y .ns-w-choice {
+  background: var(--ns-panelbg);
+  color: var(--ns-fg);
+  border: 1px solid var(--ns-border);
+}
+/* The runtime uses --ns-primary both behind white text and as a text colour, which no
+   single value can pass on every palette. Text that used it gets its own variable. */
+.chat-a11y a,
+.chat-a11y .ns-openrouter-key a,
+.chat-a11y .ns-otari-key a {
+  color: var(--chat-a11y-link, var(--ns-fg));
+}
+.chat-a11y .ns-w-cmeta {
+  color: var(--chat-a11y-link, var(--ns-fg));
+}
+.chat-a11y .ns-widget,
+.chat-a11y .ns-modal-card :is(b, strong, h4, .ns-mact) {
+  color: var(--ns-fg);
+}
+.chat-a11y .ns-widget {
+  background: var(--ns-msgbg);
+  border-top-color: var(--ns-border);
+}
+.chat-a11y .ns-w-choice:disabled:hover {
+  background: var(--ns-panelbg);
+}

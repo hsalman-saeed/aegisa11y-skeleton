@@ -6,6 +6,13 @@ import { readFileSync } from "node:fs";
 
 const ALWAYS_SKIPPED = new Set(["package-lock.json"]);
 const BINARY_EXTENSIONS = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|pdf|zip)$/i;
+/**
+ * Unmodified third-party code. The content scans skip these folders because
+ * their wording and code are not ours; vendor-integrity.mjs pins every file
+ * by SHA-256, so nothing can be changed or hidden there without failing.
+ */
+export const VENDORED_FOLDERS = ["tools/a11y-workbench/public/runtime"];
+export const isVendored = (path) => VENDORED_FOLDERS.some((folder) => path === folder || path.startsWith(`${folder}/`));
 
 /** All files git would track: committed, staged or untracked but not ignored. */
 export const listPublicFiles = () => {
@@ -18,6 +25,7 @@ export const listPublicFiles = () => {
     .map((path) => path.replaceAll("\\", "/"))
     .filter((path) => !ALWAYS_SKIPPED.has(path.split("/").pop() ?? ""))
     .filter((path) => !path.startsWith("docs/local-only/"))
+    .filter((path) => !isVendored(path))
     .filter((path) => !BINARY_EXTENSIONS.test(path))
     .sort();
 };

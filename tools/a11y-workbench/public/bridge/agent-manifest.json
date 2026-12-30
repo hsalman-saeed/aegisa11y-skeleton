@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "workbench_assistant"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

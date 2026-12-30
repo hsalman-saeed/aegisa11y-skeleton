@@ -1,8 +1,14 @@
 import {
   ACCEPT_LOCKED,
   ACCEPTED_IMAGE_TYPES,
+  ADVISOR_PATH_LABEL,
   ADVISOR_WORKING,
+  AGENT_DATA_NOTICE,
+  AGENT_DRAFT_HEADING,
+  AGENT_PATH_LABEL,
+  AGENT_SAFETY_NOTE,
   AI_DRAFT_LABEL,
+  AUTOMATION_CEILING,
   AegisGuide,
   Button,
   CAPTURE_FAILED,
@@ -31,7 +37,10 @@ import { checkImage } from "@aegis/advisor-proxy/image";
 import { findPersonalData, findSecrets } from "@aegis/advisor-proxy/secret-patterns";
 import { PRESETS, REDTEAM_FIXTURE, type RegressionFixture } from "@aegis/drift-engine/fixtures";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { appendAudit, auditJson, sha256Hex } from "../advisor/audit";
+import { attachAssistant } from "../agent/mount";
+import { PREVIEW_ID_LENGTH, type WorkbenchPageApi } from "../agent/page-api";
+import { createPageApi, type PageSnapshot } from "../agent/page-bridge";
+import { appendAudit, auditJson, sha256Hex, type AuditEvent } from "../advisor/audit";
 import { RECORDED_ORIGINAL, RECORDED_RESPONSE } from "../advisor/recorded";
 import { deriveSteps, type Disposition, type StepperInput } from "../advisor/stepper";
 import { recheckEdited, runChecks, runLayer4, type ChecksReport, type Layer4Report } from "../checks/checks";
@@ -82,12 +91,17 @@ type ChecksPhase = { phase: "idle" } | { phase: "running" } | { phase: "done"; r
 type PreSend = "none" | "secret" | "personal";
 
 export function WorkbenchPage() {
-  const { sandboxFactory, advisor, capability, storage, audit, setAudit } = useWorkbench();
+  const { sandboxFactory, advisor, capability, storage, audit, setAudit, assistantLoader } = useWorkbench();
   const announce = useAnnounce();
   const previewRef = useRef<HTMLDivElement>(null);
   const sandboxRef = useRef<Sandbox | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  const assistantHostRef = useRef<HTMLDivElement>(null);
+  /** Short ID of the draft preview on screen, so the assistant can only accept what the developer sees. */
+  const previewIdRef = useRef<string | null>(null);
+  /** The page API built from the latest render; the window facade always calls this one. */
+  const apiRef = useRef<WorkbenchPageApi | null>(null);
 
   const [tsx, setTsx] = useState("");
   const [css, setCss] = useState("");
@@ -125,6 +139,7 @@ export function WorkbenchPage() {
   }, [isEditing]);
 
   const resetDraft = (): void => {
+    previewIdRef.current = null;
     setAdvisorState({ phase: "idle" });
     setLayer4({ phase: "idle" });
     setEditing(null);
@@ -163,11 +178,16 @@ export function WorkbenchPage() {
     void runChecksOn(fixture.code, "");
   };
 
-  const runLayer4Now = async (orig: { tsx: string; css: string }, candidate: Candidate): Promise<void> => {
+  const previewIdOf = async (report: Layer4Report, ruleName: string): Promise<string> =>
+    (await sha256Hex(JSON.stringify({ tsx: report.patchedTsx, css: report.patchedCss, rule: ruleName }))).slice(0, PREVIEW_ID_LENGTH);
+
+  const runLayer4Now = async (orig: { tsx: string; css: string }, candidate: Candidate, ruleName = rule): Promise<Layer4Report> => {
     setLayer4({ phase: "running" });
     const report = await runLayer4(orig, candidate, sandboxRef.current);
+    previewIdRef.current = await previewIdOf(report, ruleName);
     setLayer4({ phase: "done", report });
     announce(`${checkResultCopy(report)} ${report.acceptAllowed ? "Accept is available." : ACCEPT_LOCKED}`);
+    return report;
   };
 
   const askAdvisor = async (confirmedPersonal: boolean): Promise<void> => {
@@ -204,7 +224,7 @@ export function WorkbenchPage() {
     setRule(finding.rule);
     setAdvisorState({ phase: "done", response, runKind });
     if (response.ok && response.candidate) {
-      await runLayer4Now(orig, { ...response.candidate, status: "UNVERIFIED" });
+      await runLayer4Now(orig, { ...response.candidate, status: "UNVERIFIED" }, finding.rule);
     } else {
       announce(advisorReasonCopy(response.reason ?? "unavailable", response.retryAfterSeconds));
     }
@@ -221,13 +241,13 @@ export function WorkbenchPage() {
     setRule("not-safe-to-render");
     setAdvisorState({ phase: "done", response: RECORDED_RESPONSE, runKind: "recorded" });
     announce(`${RECORDED_EXAMPLE_LABEL}.`);
-    if (RECORDED_RESPONSE.candidate) await runLayer4Now({ ...RECORDED_ORIGINAL }, RECORDED_RESPONSE.candidate);
+    if (RECORDED_RESPONSE.candidate) await runLayer4Now({ ...RECORDED_ORIGINAL }, RECORDED_RESPONSE.candidate, "not-safe-to-render");
   };
 
-  const decide = async (disposition: Disposition): Promise<void> => {
-    if (advisorState.phase !== "done" || layer4.phase === "running") return;
+  const decide = async (disposition: Disposition): Promise<AuditEvent | null> => {
+    if (advisorState.phase !== "done" || layer4.phase === "running") return null;
     const report = layer4.phase === "done" ? layer4.report : null;
-    if (disposition === "ACCEPT" && (!report || !report.acceptAllowed || editing)) return;
+    if (disposition === "ACCEPT" && (!report || !report.acceptAllowed || editing)) return null;
     const finalCode = report ? { tsx: report.patchedTsx, css: report.patchedCss } : { tsx: original?.tsx ?? "", css: original?.css ?? "" };
     const event = {
       eventTime: new Date().toISOString(),
@@ -247,12 +267,14 @@ export function WorkbenchPage() {
       setDecision(disposition);
     }
     announce(DECISION_RECORDED);
+    return event;
   };
 
   const recheck = async (): Promise<void> => {
     if (!editing) return;
     setLayer4({ phase: "running" });
     const report: Layer4Report = await recheckEdited(editing, sandboxRef.current);
+    previewIdRef.current = await previewIdOf(report, rule);
     setEditing(null);
     setLayer4({ phase: "done", report });
     announce(`${checkResultCopy(report)} ${report.acceptAllowed ? "Accept is available." : ACCEPT_LOCKED}`);
@@ -317,6 +339,71 @@ export function WorkbenchPage() {
     : layer4Report && !layer4Report.acceptAllowed
       ? [ACCEPT_LOCKED, ...layer4Report.vetoReasons.map((r) => `Vetoed: ${r}.`)].join(" ")
       : "Waiting for the checks.";
+  const agentDraft = advisorState.phase === "done" && advisorState.runKind === "agent";
+
+  // The page API for the assistant's website actions, rebuilt every render so it reads
+  // the latest state and calls the latest handlers. Nothing here duplicates a rule.
+  const snapshot: PageSnapshot = {
+    tsx,
+    css,
+    checks: report,
+    checksRunning: checks.phase === "running",
+    draft: candidate && advisorState.phase === "done" ? { candidate, runKind: advisorState.runKind } : null,
+    advisorRunning: advisorState.phase === "running",
+    layer4: layer4Report,
+    layer4Running: layer4.phase === "running",
+    editing: editing !== null,
+    decided: decision !== null,
+    rule,
+    previewId: previewIdRef.current,
+  };
+  apiRef.current = createPageApi(
+    () => ({ ...snapshot, previewId: previewIdRef.current }),
+    {
+      startAgentDraft: async (orig, ruleName, draft) => {
+        resetDraft();
+        setPreSend("none");
+        setOriginal(orig);
+        setRule(ruleName);
+        setAdvisorState({
+          phase: "done",
+          response: { ok: true, aiAvailable: true, requestId: `agent-${crypto.randomUUID()}`, layers: [], candidate: draft },
+          runKind: "agent",
+        });
+        announce(`${AGENT_DRAFT_HEADING} received. Checking it now.`);
+        const result = await runLayer4Now(orig, draft, ruleName);
+        return { report: result, previewId: previewIdRef.current ?? "" };
+      },
+      accept: () => decide("ACCEPT"),
+    },
+  );
+
+  useEffect(() => {
+    const api = (): WorkbenchPageApi => {
+      const current = apiRef.current;
+      if (!current) throw new Error("The Workbench page is not ready.");
+      return current;
+    };
+    const facade: WorkbenchPageApi = {
+      getState: () => api().getState(),
+      runDriftScan: () => api().runDriftScan(),
+      checkRenderSafety: () => api().checkRenderSafety(),
+      listFindings: () => api().listFindings(),
+      applyPatchPreview: (args) => api().applyPatchPreview(args),
+      checkAccept: (args) => api().checkAccept(args),
+      acceptPatch: (args) => api().acceptPatch(args),
+    };
+    window.AegisWorkbenchPage = facade;
+    return () => {
+      if (window.AegisWorkbenchPage === facade) delete window.AegisWorkbenchPage;
+    };
+  }, []);
+
+  useEffect(() => {
+    const host = assistantHostRef.current;
+    if (!host) return undefined;
+    return attachAssistant(host, assistantLoader);
+  }, [assistantLoader]);
 
   return (
     <WorkbenchLayout title="Workbench">
@@ -441,6 +528,7 @@ export function WorkbenchPage() {
           {report ? <FindingsList report={report} /> : null}
 
           <h3>AI advisor</h3>
+          <p className="wb-meta">{ADVISOR_PATH_LABEL}</p>
           {findings.length > 0 ? (
             <SelectField
               label="Finding to fix"
@@ -494,7 +582,7 @@ export function WorkbenchPage() {
 
           {candidate && original ? (
             <section className="wb-candidate" aria-labelledby="wb-candidate-title">
-              <h3 id="wb-candidate-title">{recorded ? RECORDED_EXAMPLE_LABEL : "AI draft"}</h3>
+              <h3 id="wb-candidate-title">{recorded ? RECORDED_EXAMPLE_LABEL : agentDraft ? AGENT_DRAFT_HEADING : "AI draft"}</h3>
               <Notice tone="warning" label={recorded ? "Recorded" : "Draft"}>
                 <p>{AI_DRAFT_LABEL}</p>
                 {recorded ? <p>{RECORDED_EXAMPLE_NOTE}</p> : null}
@@ -615,6 +703,15 @@ export function WorkbenchPage() {
           </div>
         </section>
       </div>
+
+      <section className="wb-assistant" aria-labelledby="wb-assistant-title">
+        <h2 id="wb-assistant-title">Accessibility assistant</h2>
+        <p>{AGENT_PATH_LABEL}</p>
+        <p className="wb-meta">{AGENT_DATA_NOTICE}</p>
+        <p className="wb-meta">{AGENT_SAFETY_NOTE}</p>
+        <p className="wb-meta">{AUTOMATION_CEILING}</p>
+        <div ref={assistantHostRef} />
+      </section>
     </WorkbenchLayout>
   );
 }

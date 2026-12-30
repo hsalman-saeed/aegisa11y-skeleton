@@ -1,0 +1,81 @@
+{
+  "brand": "AegisA11y Workbench Assistant",
+  "networks": [
+    {
+      "name": "workbench_assistant",
+      "front_man": "accessibility_assistant",
+      "hocon": "./workbench_assistant.network.json",
+      "description": "Check code for accessibility drift and draft fixes you review. Automated checks are not a full audit.",
+      "tags": [
+        "agentified-website",
+        "accessibility",
+        "developer-tool"
+      ],
+      "sample_queries": [
+        "What drift findings does the code in the editor have?",
+        "Is the code in the editor safe to render in the preview?",
+        "Draft a fix for the first finding and show me the preview.",
+        "Accept the previewed fix.",
+        "Certify that this component meets WCAG 2.2."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls no partner sites. Other agent sites may call its one shared read, the HTML snippet check."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "workbench_assistant",
+    "front_man": "accessibility_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "workbench_assistant",
+        "front_man": "accessibility_assistant",
+        "aliases": [
+          "workbench_assistant",
+          "accessibility_assistant"
+        ],
+        "url": "workbench_assistant"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_workbench_state",
+      "run_drift_scan",
+      "check_render_safety",
+      "list_findings",
+      "apply_patch_preview",
+      "accept_patch",
+      "audit_html_snippet"
+    ]
+  }
+}

@@ -110,16 +110,18 @@ The reply should be `{"aiAvailable":true,...}`.
 # from the repository root
 npm run build -w @aegis/civic-intake-portal
 npm run build -w @aegis/clinic-appointment-portal
-WORKBENCH_ORIGIN=https://aegis-workbench.pages.dev VITE_ADVISOR_URL=https://<worker-name>.<account>.workers.dev npm run build -w @aegis/a11y-workbench
+WORKBENCH_PUBLIC_ORIGIN=https://aegis-workbench.pages.dev VITE_ADVISOR_URL=https://<worker-name>.<account>.workers.dev npm run build -w @aegis/a11y-workbench
 
 npx wrangler@latest pages deploy apps/civic-intake-portal/dist --project-name aegis-civic
 npx wrangler@latest pages deploy apps/clinic-appointment-portal/dist --project-name aegis-clinic
 npx wrangler@latest pages deploy tools/a11y-workbench/dist --project-name aegis-workbench
 ```
 
-On Windows PowerShell set the variables first with `$env:WORKBENCH_ORIGIN = "..."` and `$env:VITE_ADVISOR_URL = "..."`.
+On Windows PowerShell set the variables first with `$env:WORKBENCH_PUBLIC_ORIGIN = "..."` and `$env:VITE_ADVISOR_URL = "..."`.
 
-`WORKBENCH_ORIGIN` is written into the sandbox page's content security policy and into `dist/_headers`, which Pages sends as response headers. Without `VITE_ADVISOR_URL`, the Workbench still works fully and reports the advisor as not set up.
+`WORKBENCH_PUBLIC_ORIGIN` is written into the sandbox page's content security policy and into `dist/_headers`, which Pages sends as response headers. Set it to the exact origin of the Pages project you deploy to: the sandbox preview only loads its scripts from that origin. When it is not set, the build reads the older name `WORKBENCH_ORIGIN`, and then falls back to `https://aegisa11y-workbench.pages.dev`. Every build prints the origin it used. Without `VITE_ADVISOR_URL`, the Workbench still works fully and reports the advisor as not set up.
+
+The Worker's own `WORKBENCH_ORIGIN` variable (section 2) is separate: it is the one origin whose browser requests the advisor accepts.
 
 ## 4. Smoke test after each deployment
 

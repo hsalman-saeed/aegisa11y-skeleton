@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "workbench_assistant",
+      "front_man": "accessibility_assistant",
+      "aliases": [
+        "workbench_assistant",
+        "accessibility_assistant"
+      ],
+      "url": "workbench_assistant"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 export const OUTPUT = "tools/a11y-workbench/src/generated/architecture-manifest.json";
 const WORKSPACE_ROOTS = ["packages", "apps", "tools", "services"];
 const TEST_ROOTS = ["packages", "apps", "tools", "services", "scripts"];
-const SKIP = new Set(["node_modules", "dist", "dist-e2e", "coverage", ".vite", "generated"]);
+const SKIP = new Set(["node_modules", "dist", "dist-e2e", "dist-e2e-default", "coverage", ".vite", "generated"]);
 
 const read = (root, rel) => readFileSync(path.join(root, rel), "utf8").replace(/\r\n/g, "\n");
 const toPosix = (p) => p.split(path.sep).join("/");

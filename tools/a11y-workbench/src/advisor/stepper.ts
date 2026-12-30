@@ -7,7 +7,8 @@
 import type { AdviseResponse, LayerOutcome, StepStatus } from "@aegis/advisor-proxy/contract";
 import type { Layer4Report } from "../checks/checks";
 
-export type RunKind = "live" | "simulated" | "recorded";
+/** "agent" is a draft from the bring-your-own-key assistant, which never goes through the advisor proxy. */
+export type RunKind = "live" | "simulated" | "recorded" | "agent";
 export type Disposition = "ACCEPT" | "MODIFY" | "REJECT";
 
 export interface StepView {
@@ -60,6 +61,8 @@ export const deriveSteps = ({ advisor, layer4, decision, editing }: StepperInput
     else if (advisor.phase === "running") steps.push({ step: layer, title, status: "Running", detail: "the advisor is working" });
     else if (advisor.runKind === "recorded") {
       steps.push({ step: layer, title, status: "Recorded", detail: "replayed example, not a live AI call" });
+    } else if (advisor.runKind === "agent") {
+      steps.push({ step: layer, title, status: "Not reached", detail: "not used: drafted by your own model in the browser" });
     } else {
       const outcome = advisor.response.layers.find((l) => l.layer === layer) ?? { layer, status: "Not reached" as const, code: "not_reached" };
       steps.push({ step: layer, title, status: outcome.status, detail: proxyDetail(outcome) });
