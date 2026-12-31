@@ -26,14 +26,18 @@ Two very different portals are built from the foundation to prove it works for m
 | Clinic appointment portal | An administrative booking flow with a keyboard-operable time grid, ten-minute slot holds, optional access needs, a printable visit card, reschedule and cancel |
 | Developer Workbench | Drift presets, an isolated sandbox preview with one-click capture, the five-layer guarded advisor, a prompt-injection test, an outage simulator and the architecture and verification page |
 
-Live addresses (pending deployment):
+Live addresses:
 
 | Surface | Address |
 |-|-|
-| Civic portal | pending deployment |
-| Clinic portal | pending deployment |
-| Workbench (developer tool) | pending deployment |
-| Advisor proxy | pending deployment |
+| Civic portal | https://aegisa11y-civic.pages.dev |
+| Clinic portal | https://aegisa11y-clinic.pages.dev |
+| Workbench with the browser assistant (developer tool) | https://aegisa11y-agentic-workbench.pages.dev |
+| Demo partner site (cross-site agent demo) | https://aegisa11y-agentic-caller.pages.dev |
+| Advisor proxy capability check | https://aegisa11y-agentic-advisor.idsalman-hm.workers.dev/v1/capability |
+| Earlier Workbench build, without the browser assistant | https://aegisa11y-workbench.pages.dev |
+
+The Workbench, the guarded advisor and both portals work without any key. The browser assistant on the Workbench and the demo partner site run on the visitor's own OpenRouter key, added in their **AI model settings**.
 
 Suggested walk-through:
 
@@ -101,11 +105,12 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Deployment and r
 
 | Gate | Result on the current tree |
 |-|-|
-| Unit, property and rendered-state tests | 362 tests in 32 files, all passing |
-| Real-browser tests (Playwright, Chromium) | 31 tests in 4 suites, all passing |
-| Core portal states checked with axe-core | 33 states, 0 violations |
-| Drift check over `apps/` | 0 blocking, 0 advisory findings |
-| Repository safety scans | 8 of 8 passing |
+| Unit, property and rendered-state tests | 402 tests in 36 files, all passing |
+| Real-browser tests (Playwright, Chromium) | 36 tests in 4 suites, all passing |
+| axe-core checks in the browser tests | every checked portal page, chat state and partner-site state, 0 violations |
+| Drift check over `apps/` | 44 files, 0 blocking, 0 advisory findings |
+| Repository safety scans | 9 of 9 passing |
+| Vendored agent runtime | 39 of 39 files match their pinned SHA-256 |
 | Portal bundle check | no Workbench, proxy, parser or sandbox code in either portal |
 
 ## Local setup
@@ -125,7 +130,7 @@ npm run test:e2e       # real-browser tests, one preview server at a time
 |-|-|
 | `npm run typecheck` | Strict TypeScript over every workspace |
 | `npm test` | Vitest unit, property and rendered-state tests, one file at a time |
-| `npm run scan` | Eight safety scans over public files |
+| `npm run scan` | Nine safety scans over public files |
 | `npx playwright test` | All browser tests, with the four preview servers started by Playwright |
 | `node scripts/scan/portal-bundles.mjs` | Proves the built portals contain no Workbench, proxy, parser or sandbox code |
 | `npm run manifest` | Regenerates the Workbench's architecture and verification manifest |
